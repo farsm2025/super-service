@@ -82,7 +82,7 @@ export default async function BlogArticle({params}:RouteProps){
            <Link href="/services/debarras">Débarras et évacuation →</Link>
            <Link href="/blog/checklist-demenagement-lausanne">Checklist du déménagement →</Link>
          </>:isTruckRental?<>
-           <Link href="/services/location-camion">Voir les trois camions et les tarifs →</Link>
+           <Link href="/services/location-camion">Voir les quatre camions et les tarifs →</Link>
            <Link href="/services/demenagement">Déménagement avec Super-Service →</Link>
            <Link href="/services/transport-et-livraison">Transport et livraison →</Link>
            <Link href="/blog/checklist-demenagement-lausanne">Checklist déménagement →</Link>
@@ -98,11 +98,11 @@ export default async function BlogArticle({params}:RouteProps){
        </div>
        {isTruckRental?<section className="blog-official-sources" aria-labelledby="sources-title">
          <h2 id="sources-title">Sources des tarifs et vérifications</h2>
-         <p>Tarifs concurrents consultés le 22 novembre 2026. Les prix, disponibilités et conditions peuvent changer.</p>
+         <p>Tarifs Super-Service mis à jour le 30 novembre 2026. Tarifs concurrents consultés le 22 novembre 2026 ; les prix, disponibilités et conditions peuvent changer.</p>
          <ul>
            <li><a href="https://www.aloccars.ch/vehicules-de-location/location-utilitaires/" target="_blank" rel="noopener noreferrer">Aloc-Cars – tarifs des utilitaires de location ↗</a></li>
            <li><a href="https://www.t-rent.ch/vehicule-utilitaire-lausanne/" target="_blank" rel="noopener noreferrer">T-Rent – location utilitaire Lausanne ↗</a></li>
-           <li><Link href="/services/location-camion">Super-Service – tarifs des trois camions ↗</Link></li>
+           <li><Link href="/services/location-camion">Super-Service – tarifs des quatre camions ↗</Link></li>
          </ul>
        </section>:isCleaning?<section className="blog-official-sources" aria-labelledby="sources-title">
          <h2 id="sources-title">Sources et ressources utiles</h2>

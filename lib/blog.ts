@@ -50,7 +50,7 @@ export const locationCamionBlogPost:BlogPost={
  title:"Location de camion à Lausanne : comparatif des prix 2026 et checklists",
  excerpt:"Comparez les tarifs des utilitaires et camions de 17 à 20 m³ à Lausanne, puis suivez nos checklists avant, pendant et après votre location.",
  publishedAt:"2026-11-22",
- updatedAt:"2026-11-22",
+ updatedAt:"2026-11-30",
  category:"Conseils location de camion",
  image:"/images/location-camion/citroen-jumper-exterieur.webp",
  imageAlt:"Citroën Jumper de 20 m³ avec hayon proposé à la location par Super-Service à Lausanne",

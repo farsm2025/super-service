@@ -53,21 +53,24 @@ L'historique de GitHub montre **ce qui a été commité**, pas nécessairement l
 
 ## 4. Modification de tarifs ou de véhicules
 
-- Lire les prix **effectivement affichés** dans la page : certains prix ont historiquement été codés directement dans le JSX, et pas uniquement dans les champs de `defaultVehicles`.
-- Vérifier les éventuelles valeurs venant de Sanity et leur fusion avec les données par défaut.
-- Mettre à jour la page et, en cas de nouveau véhicule, son choix dans `app/devis/page.tsx`, les types de `lib/sanity.ts` et le choix du schéma `sanity/schemaTypes/service.ts` lorsque nécessaire.
+- Modifier les tarifs **une seule fois** dans `lib/truck-rates.ts`, qui alimente la page `app/services/location-camion/page.tsx` et le comparatif `lib/blog-content-location-camion.ts`.
+- Vérifier les prix effectivement affichés : ils ne doivent plus être codés dans le JSX ou dans un tableau Markdown indépendant.
+- Vérifier les éventuelles valeurs Sanity et leur fusion avec les descriptions : les tarifs publics affichés restent ceux de `lib/truck-rates.ts`. Lors de la vérification du 30 novembre 2026, aucun document Sanity publié n'existait pour `service/location-camion` ou le blog comparatif.
+- Mettre à jour la date `updatedAt` de l'article dans `lib/blog.ts` et l'indication de dernière modification de la page dans `app/sitemap.ts`.
+- En cas de nouveau véhicule, mettre aussi à jour son choix dans `app/devis/page.tsx`, les types `lib/sanity.ts` et le schéma `sanity/schemaTypes/service.ts` si nécessaire.
 - Ne pas inventer les charges utiles, équipements, montants de cautions, heures ou kilomètres inclus. Reprendre les décisions client exactes ; vérifier les conditions avant toute modification.
 - Tester également le formulaire et les e-mails de demande sans envoyer de données clients réelles non nécessaires.
 
-**Tarifs validés le 22 novembre 2026 :**
+**Tarifs validés le 30 novembre 2026 :**
 
 | Véhicule | Demi-journée (6 h, 300 km inclus) | Journée (12 h, 600 km inclus) |
 |---|---:|---:|
-| Iveco Daily 17 m³ | CHF 80.– | CHF 160.– |
-| Citroën Jumper 20 m³ | CHF 100.– | CHF 200.– |
-| Renault Maxity 20 m³ | CHF 100.– | CHF 200.– |
+| Iveco Daily 17 m³ | CHF 75.– | CHF 150.– |
+| Citroën Jumper 20 m³ | CHF 85.– | CHF 170.– |
+| Renault Maxity 20 m³ | CHF 85.– | CHF 170.– |
+| Ford Transit 20 m³ | CHF 85.– | CHF 170.– |
 
-Kilométrage illimité : **sur demande**. Ces tarifs sont un **historique**, pas une source immuable : toujours comparer à l'état en ligne et aux nouvelles instructions.
+Kilométrage illimité : **sur demande** ; caution : **CHF 150.–** par camion ; chauffeur : **CHF 30.– / h** en supplément. Les anciens tarifs du 22 novembre 2026 restent consultables dans l'historique GitHub ; ce tableau suit les dernières instructions du client.
 
 ## 5. Contrôle, publication et compte rendu
 

@@ -11,7 +11,7 @@ const pageLastModified:Record<string,string>={
   "/services":"2026-11-14",
   "/services/demenagement":"2026-10-29",
   "/services/nettoyage":"2026-11-14",
-  "/services/location-camion":"2026-10-20",
+  "/services/location-camion":"2026-11-30",
   "/services/transport-et-livraison":"2026-10-18",
   "/services/montage-de-meubles":"2026-10-18",
   "/services/debarras":"2026-10-18",

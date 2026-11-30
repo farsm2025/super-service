@@ -4,6 +4,7 @@ import Link from "next/link";
 import {PageShell} from "../../ui/page-shell";
 import {Icon} from "../../ui/icons";
 import {getServiceBySlug, type RentalVehicle} from "../../../lib/sanity";
+import {truckRates,formatTruckRate} from "../../../lib/truck-rates";
 import {Realizations} from "../../ui/realizations";
 
 export function generateMetadata():Metadata{
@@ -23,8 +24,8 @@ const defaultVehicles:VehiclePresentation[]=[
     name:"Grand fourgon Iveco Daily",
     volume:"17 m³",
     feature:"Pratique pour les meubles, cartons et objets volumineux",
-    halfDayPrice:"CHF 80.–",
-    fullDayPrice:"CHF 160.–",
+    halfDayPrice:formatTruckRate(truckRates.iveco.halfDay),
+    fullDayPrice:formatTruckRate(truckRates.iveco.fullDay),
     images:[
       {src:"/images/location-camion/camion-exterieur.webp",alt:"Grand fourgon Iveco Daily de 17 m³ à louer à Lausanne",caption:"Iveco Daily – vue extérieure"},
       {src:"/images/location-camion/espace-chargement.webp",alt:"Espace de chargement du fourgon Iveco Daily de 17 m³",caption:"Espace de chargement de 17 m³"},
@@ -35,8 +36,8 @@ const defaultVehicles:VehiclePresentation[]=[
     name:"Citroën Jumper avec hayon",
     volume:"20 m³",
     feature:"Caisse grand volume avec hayon élévateur",
-    halfDayPrice:"CHF 100.–",
-    fullDayPrice:"CHF 200.–",
+    halfDayPrice:formatTruckRate(truckRates.citroen.halfDay),
+    fullDayPrice:formatTruckRate(truckRates.citroen.fullDay),
     images:[
       {src:"/images/location-camion/citroen-jumper-exterieur.webp",alt:"Citroën Jumper de 20 m³ avec hayon à louer à Lausanne",caption:"Citroën Jumper – caisse de 20 m³"},
       {src:"/images/location-camion/citroen-jumper-hayon.webp",alt:"Hayon et espace de chargement du Citroën Jumper de 20 m³",caption:"Espace de chargement avec hayon"},
@@ -47,8 +48,8 @@ const defaultVehicles:VehiclePresentation[]=[
     name:"Renault Maxity – caisse de 20 m³",
     volume:"20 m³",
     feature:"Caisse grand volume adaptée aux déménagements",
-    halfDayPrice:"CHF 100.–",
-    fullDayPrice:"CHF 200.–",
+    halfDayPrice:formatTruckRate(truckRates.renault.halfDay),
+    fullDayPrice:formatTruckRate(truckRates.renault.fullDay),
     images:[
       {src:"/images/location-camion/renault-maxity-20m3.webp",alt:"Renault Maxity avec caisse de 20 m³ à louer à Lausanne",caption:"Renault Maxity – caisse de 20 m³"},
       {src:"/images/location-camion/renault-maxity-20m3-side.webp",alt:"Renault Maxity 20 m³ en vue latérale à louer à Lausanne",caption:"Renault Maxity – vue latérale"},
@@ -59,8 +60,8 @@ const defaultVehicles:VehiclePresentation[]=[
     name:"Ford Transit – caisse de 20 m³",
     volume:"20 m³",
     feature:"Caisse grand volume avec hayon élévateur",
-    halfDayPrice:"CHF 100.–",
-    fullDayPrice:"CHF 200.–",
+    halfDayPrice:formatTruckRate(truckRates.ford.halfDay),
+    fullDayPrice:formatTruckRate(truckRates.ford.fullDay),
     images:[
       {src:"/images/location-camion/ford-transit-20m3-side.webp",alt:"Ford Transit 20 m³ en vue latérale à louer à Lausanne",caption:"Ford Transit – vue latérale"},
       {src:"/images/location-camion/ford-transit-20m3-rear.webp",alt:"Ford Transit 20 m³ vu de l’arrière avec hayon",caption:"Ford Transit – vue arrière et hayon"},
@@ -78,6 +79,7 @@ function mergeVehicles(content?:RentalVehicle[]):VehiclePresentation[]{
 export default async function Page(){
   const service=await getServiceBySlug("location-camion");
   const vehicles=mergeVehicles(service?.rentalVehicles);
+  // Le contenu Sanity peut personnaliser les fiches; les prix affichés restent définis dans truckRates.
   const sharedDetails=[
     ["Permis nécessaire",service?.licenseRequired||"Permis catégorie B pour conduire vous-même"],
     ["Caution","CHF 150.– par véhicule"],
@@ -96,13 +98,13 @@ export default async function Page(){
           <div className="rental-prices" aria-label={`Tarifs sans chauffeur pour ${vehicle.name}`}>
             <div>
               <span>Demi-journée (6 h)</span>
-              <strong>{vehicle.vehicleId==="iveco"?"CHF 80.–":"CHF 100.–"}</strong>
+              <strong>{formatTruckRate(truckRates[vehicle.vehicleId].halfDay)}</strong>
               <small className="rental-mileage">300 km inclus</small>
               <div className="rental-unlimited"><span>Kilométrage illimité</span><strong>Sur demande</strong></div>
             </div>
             <div className="featured-price">
               <span>Journée (12 h)</span>
-              <strong>{vehicle.vehicleId==="iveco"?"CHF 160.–":"CHF 200.–"}</strong>
+              <strong>{formatTruckRate(truckRates[vehicle.vehicleId].fullDay)}</strong>
               <small className="rental-mileage">600 km inclus</small>
               <div className="rental-unlimited"><span>Kilométrage illimité</span><strong>Sur demande</strong></div>
             </div>

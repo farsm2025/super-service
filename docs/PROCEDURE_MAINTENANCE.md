@@ -1,6 +1,6 @@
 # Procédure de maintenance — Super-Service
 
-**Version :** 1.2 — 25 novembre 2026  
+**Version :** 1.3 — 10 décembre 2026  
 **Responsable du suivi :** Novelyo  
 **Périmètre :** site Super-Service uniquement, sans application automatique aux autres clients.
 
@@ -174,3 +174,18 @@ Une seule procédure de référence **par client et par dépôt** ; améliorer c
 - Code du calendrier : `app/gestion/dashboard.tsx`, `app/gestion/calendar-improvements.css`.
 - API calendrier : `app/api/gestion/rendez-vous/route.ts` et `app/api/gestion/rendez-vous/[id]/route.ts` ; données : `lib/appointments.ts`, tables `appointments` et `appointment_history`.
 - Correction de l'affichage iPhone et de la synchronisation : PR [#49](https://github.com/farsm2025/super-service/pull/49). **Statut du déploiement et des tests fonctionnels à relever séparément** ; ne pas les présumer du seul commit.
+
+
+## 10. Rapport global des heures non clôturées — 10 décembre 2026
+
+- **Publié** : PR [#54](https://github.com/farsm2025/super-service/pull/54), commit `2a4463c565ebbbfc05ad63a9362a5902978406ee`, déploiement Vercel `dpl_nS9w3XEiZnvtBHcXxXBPPv4f3Apd` confirmé READY et associé à super-service.ch.
+- Accès : [Gestion du personnel](https://super-service.ch/gestion/heures), bouton « Rapport global », puis « Actualiser le rapport » ou « Télécharger le PDF ».
+- Le calcul inclut exclusivement les interventions dont `work_entries.statement_id IS NULL`, même saisies rétroactivement et même pour une personne archivée. La dernière clôture individuelle est affichée à titre informatif. Les personnes sans intervention ouverte ne figurent pas dans le détail.
+- Le rapport est informatif et en lecture seule. Aucune clôture, aucun paiement, aucun envoi de mail, aucune création de version ni modification du calendrier. Le PDF authentifié (`GET /api/gestion/heures?globalReport=1`) relit les données au téléchargement : elles peuvent différer d'un affichage ancien ; actualiser avant comparaison.
+- Fichiers concernés : `app/gestion/heures/heures-client.tsx`, `app/api/gestion/heures/route.ts`, `lib/hours-pdf.ts`. Aucune migration en production.
+- **Tests isolés** : branche Neon `test-rapport-global-heures`, créée depuis une ancienne branche de test, migrations existantes du personnel appliquées ; données fictives Alice, Bob, Claire. Configuration DATABASE_URL limitée à la branche Git `feature/rapport-global-heures` en Preview. Ne pas réutiliser l'ancienne prévisualisation qui ne possède pas les tables du personnel. Ne jamais publier les identifiants de connexion.
+- Tests utilisateur confirmés : rapport initial 307,50 CHF, clôtures Alice 187,50 CHF et Bob 120 CHF, retour à zéro, nouveau cycle de 50 CHF et téléchargement PDF. Les tests de clôture doivent rester sur la base isolée ; ne pas envoyer de courriel à de vrais employés.
+- **Contrôle Neon production avant/après READY** : 49 rendez-vous, 8 personnes, 28 interventions, 1 décompte et 1 version, compteurs inchangés. Les contrôles de compteurs ne prouvent pas l'identité de chaque ligne. La ventilation des rendez-vous par statut/jour avant déploiement n'a pas été relevée pour cette intervention. Aucun changement de données de production effectué.
+- Journaux Vercel du nouveau déploiement : aucune erreur/fatal retournée lors de la consultation après publication. Le parcours authentifié en production et le calendrier iPhone restent à contrôler par l'utilisateur ; absence de logs ne prouve pas leur fonctionnement.
+- Retour arrière si nécessaire : ancien commit `20227848777fe9b57554aaa204fb2db72307ac23`, déploiement `dpl_7CtrjdSzBmbFsC5n9g4caMi8aeWd`. Ne restaurer aucune base pour un simple retour arrière de code.
+- Aucun changement d'abonnement. La branche de test utilise 0,25 CU et une mise en veille après 300 secondes ; consommation facturable possible. Conserver provisoirement pour les tests futurs et réévaluer son utilité avant toute suppression autorisée.

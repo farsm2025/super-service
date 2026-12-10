@@ -18,18 +18,18 @@ function wrap(text:string,max:number){
   }
   if(line)result.push(line);return result.length?result:[""];
 }
-export function generateHoursPdf(args:{name:string;cutoffDate:string;version:number;lines:HourPdfLine[];generatedDate:string}):Buffer{
+export function generateHoursPdf(args:{name:string;cutoffDate:string;version:number;lines:HourPdfLine[];generatedDate:string;globalGroups?:{name:string;last:string|null;lines:HourPdfLine[]}[]}):Buffer{
   const pages:string[]=[];let commands:string[]=[];let y=0;
   const tx=(x:number,yy:number,text:string,size=10,bold=false)=>commands.push("BT /"+(bold?"F2":"F1")+" "+size+" Tf 1 0 0 1 "+x+" "+yy+" Tm "+encode(text)+" Tj ET");
   const line=(yy:number)=>commands.push("0.82 G 0.55 w 44 "+yy+" m 550 "+yy+" l S 0 G");
   function page(){if(commands.length)pages.push(commands.join("\n"));commands=[];y=785;
-    tx(44,y,"SUPER-SERVICE",18,true);y-=26;tx(44,y,"Décompte des heures et des prestations",13,true);y-=25;
-    tx(44,y,"Nom : "+args.name,12,true);y-=19;
-    tx(44,y,"Décompte arrêté au : "+dateFr(args.cutoffDate)+"  |  Version : "+args.version,9);y-=25;
+    tx(44,y,"SUPER-SERVICE",18,true);y-=26;tx(44,y,args.globalGroups?"Rapport global des heures non clôturées":"Décompte des heures et des prestations",13,true);y-=25;
+    tx(44,y,args.globalGroups?"Tous les employés — état sans clôture":"Nom : "+args.name,12,true);y-=19;
+    tx(44,y,args.globalGroups?"État au : "+dateFr(args.generatedDate):"Décompte arrêté au : "+dateFr(args.cutoffDate)+"  |  Version : "+args.version,9);y-=25;
     line(y+9);tx(44,y,"Date",9,true);tx(122,y,"Travail effectué",9,true);tx(450,y,"Heures",9,true);tx(505,y,"CHF",9,true);y-=11;line(y);y-=20;
   }
   page();
-  for(const row of args.lines){
+  const drawRow=(row:HourPdfLine)=>{
     const parts=wrap(row.description,54);const h=Math.max(1,parts.length)*13+9;
     if(y-h<95)page();
     tx(44,y,dateFr(row.date),9);
@@ -37,12 +37,26 @@ export function generateHoursPdf(args:{name:string;cutoffDate:string;version:num
     tx(450,y,hours(Number(row.hours)),9);tx(505,y,amount(Number(row.amountCents)).replace(" CHF",""),9);
     y-=h;line(y+7);y-=5;
   }
+  if(args.globalGroups){
+    for(const group of args.globalGroups){
+      if(y<170)page();
+      for(const part of wrap(group.name,70)){if(y<115)page();tx(44,y,part,11,true);y-=15;}
+      tx(44,y,"Dernière clôture : "+(group.last?dateFr(group.last):"Aucune"),9);y-=20;
+      for(const row of group.lines)drawRow(row);
+      if(y<115)page();
+      tx(44,y,"Sous-total "+group.name.slice(0,50),9,true);
+      tx(450,y,hours(group.lines.reduce((s,r)=>s+Number(r.hours),0)),9,true);
+      tx(505,y,amount(group.lines.reduce((s,r)=>s+Number(r.amountCents),0)).replace(" CHF",""),9,true);
+      y-=26;
+    }
+    if(!args.globalGroups.length){tx(44,y,"Aucune heure non clôturée.",10);y-=25;}
+  }else for(const row of args.lines)drawRow(row);
   if(y<110)page();
   const totalH=args.lines.reduce((s,r)=>s+Number(r.hours),0);
   const totalCHF=args.lines.reduce((s,r)=>s+Number(r.amountCents),0);
   y-=9;tx(122,y,"GRAND TOTAL",11,true);tx(450,y,hours(totalH),10,true);tx(505,y,amount(totalCHF).replace(" CHF",""),10,true);
   y-=32;tx(44,y,"Établi le "+dateFr(args.generatedDate),10);
-  y-=20;tx(44,y,"Décompte des interventions",8);
+  y-=20;tx(44,y,args.globalGroups?"Rapport informatif — aucune clôture effectuée":"Décompte des interventions",8);
   pages.push(commands.join("\n"));
   const objects:string[]=[];
   const push=(content:string)=>{objects.push(content);return objects.length};

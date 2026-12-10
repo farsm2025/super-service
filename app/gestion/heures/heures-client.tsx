@@ -248,7 +248,18 @@ export function HeuresClient(){
     {error&&<p role="alert" className="hours-error no-print">{error}</p>}
     {notice&&<p role="status" className="hours-notice no-print">{notice}</p>}
     <section className="hours-card no-print">
-      <div className="hours-title"><h2>Rapport global des heures non clôturées</h2><button type="button" className="hours-secondary" disabled={loading||working||globalBusy} onClick={openGlobalReport}>{globalBusy?"Chargement…":globalReport?"Actualiser le rapport":"Rapport global"}</button></div>
+      <div className="hours-global-header">
+        <h2>Rapport global des heures non clôturées</h2>
+        <div className={"hours-global-actions"+(globalReport?" is-open":"")} role="group" aria-label="Actions du rapport global">
+          <button type="button" className="hours-secondary" disabled={loading||working||globalBusy} onClick={openGlobalReport} aria-label={globalBusy?"Chargement":globalReport?"Actualiser le rapport":"Rapport global"}>
+            {globalReport?<><span className="hours-action-full">Actualiser le rapport</span><span className="hours-action-short">Actualiser</span></>:globalBusy?"Chargement…":"Rapport global"}
+          </button>
+          {globalReport&&<>
+            <button type="button" className="admin-primary" disabled={globalBusy||working} onClick={downloadGlobalReport} aria-label="Télécharger le PDF"><span className="hours-action-full">Télécharger le PDF</span><span className="hours-action-short">PDF</span></button>
+            <button type="button" className="hours-secondary" onClick={()=>setGlobalReport(null)} aria-label="Fermer le rapport"><span className="hours-action-full">Fermer le rapport</span><span className="hours-action-short">Fermer</span></button>
+          </>}
+        </div>
+      </div>
       {globalReport&&<>
         <p className="hours-muted">État à la dernière actualisation. Aucune clôture ni modification. Le PDF reprend les données actuelles.</p>
         <div className="hours-totals"><span>{decimal(globalTotal.hours)} h</span><strong>{francs(globalTotal.amount)}</strong></div>
@@ -258,8 +269,6 @@ export function HeuresClient(){
           <p>Dernière clôture : {g.last?dateDisplay(g.last):"Aucune"}</p>
           <div className="hours-scroll"><table className="hours-table"><thead><tr><th>Date</th><th>Travail</th><th>Heures</th><th>Montant</th></tr></thead><tbody>{g.lines.map(l=><tr key={l.id}><td>{dateDisplay(l.date)}</td><td>{l.description}</td><td>{decimal(l.hours)} h</td><td>{francs(l.amountCents)}</td></tr>)}</tbody></table></div>
         </details>)}
-        <button type="button" className="admin-primary" disabled={globalBusy||working} onClick={downloadGlobalReport}>Télécharger le PDF</button>{" "}
-        <button type="button" className="hours-secondary" onClick={()=>setGlobalReport(null)}>Fermer le rapport</button>
       </>}
     </section>
     {loading?<p>Chargement…</p>:<div className="hours-layout no-print">

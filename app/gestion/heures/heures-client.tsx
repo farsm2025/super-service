@@ -44,6 +44,26 @@ export function HeuresClient(){
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
   const [deliveryChoice,setDeliveryChoice]=useState<"download"|"email"|"print"|"none"|null>(null);
+  const [globalReport,setGlobalReport]=useState<State|null>(null);
+  const [globalBusy,setGlobalBusy]=useState(false);
+  async function openGlobalReport(){
+    setGlobalBusy(true);setError("");setGlobalReport(null);
+    try{setGlobalReport(await request() as unknown as State)}
+    catch(e){setError(e instanceof Error?e.message:"Rapport indisponible")}
+    finally{setGlobalBusy(false)}
+  }
+  async function downloadGlobalReport(){
+    setGlobalBusy(true);setError("");
+    try{
+      const response=await fetch("/api/gestion/heures?globalReport=1",{cache:"no-store"});
+      if(!response.ok)throw Error("Impossible de télécharger le rapport global.");
+      const url=URL.createObjectURL(await response.blob());
+      const link=document.createElement("a");link.href=url;link.download="rapport-global-heures-"+currentDate()+".pdf";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }catch(e){setError(e instanceof Error?e.message:"PDF indisponible")}
+    finally{setGlobalBusy(false)}
+  }
+  const globalGroups=globalReport?.people.map(p=>({person:p,lines:globalReport.entries.filter(e=>e.personId===p.id).sort((a,b)=>a.date.localeCompare(b.date)),last:globalReport.reports.filter(r=>r.personId===p.id).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))[0]?.cutoffDate})).filter(g=>g.lines.length)||[];
+  const globalTotal=total(globalGroups.flatMap(g=>g.lines));
   async function reload(){
     const state=await request() as unknown as State;
     setData(state);setPersonId(id=>state.people.some(p=>p.id===id&&(peopleView==="archived"?Boolean(p.archivedAt):!p.archivedAt))?id:(state.people.find(p=>peopleView==="archived"?Boolean(p.archivedAt):!p.archivedAt)?.id||""));
@@ -227,6 +247,21 @@ export function HeuresClient(){
     <section className="hours-heading no-print"><div><p className="admin-kicker">Gestion du personnel</p><h1>Décompte des heures</h1><p>Saisissez les prestations et leurs montants, puis clôturez les périodes pour conserver un historique.</p></div></section>
     {error&&<p role="alert" className="hours-error no-print">{error}</p>}
     {notice&&<p role="status" className="hours-notice no-print">{notice}</p>}
+    <section className="hours-card no-print">
+      <div className="hours-title"><h2>Rapport global des heures non clôturées</h2><button type="button" className="hours-secondary" disabled={loading||working||globalBusy} onClick={openGlobalReport}>{globalBusy?"Chargement…":globalReport?"Actualiser le rapport":"Rapport global"}</button></div>
+      {globalReport&&<>
+        <p className="hours-muted">État à la dernière actualisation. Aucune clôture ni modification. Le PDF reprend les données actuelles.</p>
+        <div className="hours-totals"><span>{decimal(globalTotal.hours)} h</span><strong>{francs(globalTotal.amount)}</strong></div>
+        {!globalGroups.length&&<p>Aucune heure non clôturée.</p>}
+        {globalGroups.map(g=><details key={g.person.id} open>
+          <summary>{g.person.firstName} {g.person.lastName}{g.person.archivedAt?" (archivé)":""} — {decimal(total(g.lines).hours)} h · {francs(total(g.lines).amount)}</summary>
+          <p>Dernière clôture : {g.last?dateDisplay(g.last):"Aucune"}</p>
+          <div className="hours-scroll"><table className="hours-table"><thead><tr><th>Date</th><th>Travail</th><th>Heures</th><th>Montant</th></tr></thead><tbody>{g.lines.map(l=><tr key={l.id}><td>{dateDisplay(l.date)}</td><td>{l.description}</td><td>{decimal(l.hours)} h</td><td>{francs(l.amountCents)}</td></tr>)}</tbody></table></div>
+        </details>)}
+        <button type="button" className="admin-primary" disabled={globalBusy||working} onClick={downloadGlobalReport}>Télécharger le PDF</button>{" "}
+        <button type="button" className="hours-secondary" onClick={()=>setGlobalReport(null)}>Fermer le rapport</button>
+      </>}
+    </section>
     {loading?<p>Chargement…</p>:<div className="hours-layout no-print">
       <aside className="hours-card"><h2>Personnes</h2>
         <div className="hours-people-tabs" role="group" aria-label="Affichage des personnes">

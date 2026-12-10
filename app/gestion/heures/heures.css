@@ -42,3 +42,21 @@
 .hours-danger-zone summary{color:#9e2831;font-weight:800;cursor:pointer}
 .hours-danger-zone p{color:#8b303a;font-size:.85rem;line-height:1.45}
 .hours-danger-zone .hours-destructive{width:100%}
+
+/* Rapport global : commandes regroupées en haut, une seule ligne sur mobile. */
+.hours-global-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.hours-global-header h2{margin:0;min-width:0}
+.hours-global-actions{display:flex;align-items:stretch;gap:8px;min-width:0}
+.hours-global-actions>button{min-height:44px;white-space:nowrap;font-size:.88rem}
+.hours-global-actions>button:focus-visible{outline:2px solid var(--admin-blue);outline-offset:2px}
+.hours-action-short{display:none}
+@media(max-width:800px){
+  .hours-global-header{display:grid;grid-template-columns:minmax(0,1fr)}
+  .hours-global-actions{justify-content:flex-start}
+}
+@media(max-width:600px){
+  .hours-global-actions.is-open{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+  .hours-global-actions.is-open>button{min-width:0;padding:10px 3px;font-size:.8rem;text-align:center}
+  .hours-global-actions .hours-action-full{display:none}
+  .hours-global-actions .hours-action-short{display:inline}
+}

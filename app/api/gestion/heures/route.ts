@@ -26,6 +26,23 @@ export async function GET(request:Request){
   try{
     const sql=database();
     const url=new URL(request.url);
+    if(url.searchParams.get("globalReport")==="1"){
+      const rows=await sql.query(`SELECT p.id,p.first_name,p.last_name,p.archived_at,
+        (SELECT to_char(s.cutoff_date,'YYYY-MM-DD') FROM work_statements s WHERE s.person_id=p.id ORDER BY s.created_at DESC,s.id DESC LIMIT 1) AS last_close,
+        to_char(e.work_date,'YYYY-MM-DD') AS date,e.description,e.hours::float8 AS hours,e.amount_cents AS "amountCents"
+        FROM work_entries e JOIN work_people p ON p.id=e.person_id WHERE e.statement_id IS NULL
+        ORDER BY p.last_name,p.first_name,p.id,e.work_date,e.id`,[]);
+      const groups=new Map<string,{name:string;last:string|null;lines:HourPdfLine[]}>();
+      for(const row of rows){
+        const id=String(row.id);
+        if(!groups.has(id))groups.set(id,{name:row.first_name+" "+row.last_name+(row.archived_at?" (archivé)":""),last:row.last_close??null,lines:[]});
+        groups.get(id)!.lines.push({date:row.date,description:row.description,hours:Number(row.hours),amountCents:Number(row.amountCents)});
+      }
+      const globalGroups=Array.from(groups.values());
+      const generatedDate=new Date().toLocaleDateString("en-CA",{timeZone:"Europe/Zurich"});
+      const pdf=generateHoursPdf({name:"",cutoffDate:generatedDate,version:1,lines:globalGroups.flatMap(g=>g.lines),generatedDate,globalGroups});
+      return new NextResponse(new Uint8Array(pdf),{headers:{"Content-Type":"application/pdf","Content-Disposition":'attachment; filename="rapport-global-heures-'+generatedDate+'.pdf"',"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
+    }
     const reportId=url.searchParams.get("reportId");
     if(reportId!==null){
       const version=Number(url.searchParams.get("version"));

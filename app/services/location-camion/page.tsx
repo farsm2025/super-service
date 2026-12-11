@@ -84,7 +84,7 @@ export default async function Page(){
     ["Permis nécessaire",service?.licenseRequired||"Permis catégorie B pour conduire vous-même"],
     ["Caution","CHF 150.– par véhicule"],
     ["Kilométrage","Selon le véhicule et la formule choisie (voir tarifs ci-dessus)"],
-    ["Prise en charge et restitution",service?.pickupLocation||"Rue du Clos-de-Bulle 5, 1004 Lausanne"],
+    ["Prise en charge et restitution","Chemin d’Entre-Bois 36, 1018 Lausanne"],
   ];
   return <PageShell eyebrow="Avec ou sans chauffeur" breadcrumbLabel="Location de camion" title="Location de quatre camions à Lausanne" intro="Choisissez le véhicule adapté à votre déménagement ou à votre transport : conduisez-le vous-même ou ajoutez un chauffeur au tarif de CHF 30.– par heure.">
     <section className="rental-fleet" aria-labelledby="fleet-title">

@@ -131,3 +131,11 @@
   .hero-static .hero-content{width:auto}
   .hero-opening-hours{font-size:14px}
 }
+
+/* Accueil : photos panoramiques dans les cartes de services uniquement. */
+.home-service-photo{position:relative;width:100%;height:145px;overflow:hidden;border-radius:8px;background:var(--pale)}
+.home-service-photo img{object-fit:cover;object-position:center}
+.service-card:has(.home-service-photo){display:flex;flex-direction:column}
+.service-card .home-service-photo+h3{margin:16px 0 10px}
+.service-card:has(.home-service-photo)>a{margin-top:auto;padding-top:8px}
+@media(max-width:680px){.home-service-photo{height:145px}}

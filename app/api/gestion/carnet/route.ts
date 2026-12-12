@@ -1,10 +1,13 @@
 import {NextResponse} from "next/server";
 import {getAdminSession} from "@/lib/admin-auth";
-import {createQuoteNote,listQuoteNotes,noteInput} from "@/lib/quote-notes";
+import {createQuoteNote,getQuoteConversionSummary,listQuoteNotes,noteInput} from "@/lib/quote-notes";
 export const dynamic="force-dynamic";
 export async function GET(){
   if(!await getAdminSession())return NextResponse.json({error:"Non autorisé"},{status:401});
-  try{return NextResponse.json({notes:await listQuoteNotes()},{headers:{"Cache-Control":"no-store"}})}
+  try{
+    const [notes,conversionSummary]=await Promise.all([listQuoteNotes(),getQuoteConversionSummary()]);
+    return NextResponse.json({notes,conversionSummary},{headers:{"Cache-Control":"no-store"}});
+  }
   catch(error){console.error("Quote list failed",error);return NextResponse.json({error:"Lecture impossible"},{status:500})}
 }
 export async function POST(request:Request){

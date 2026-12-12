@@ -1,13 +1,16 @@
 "use client";
 import {useEffect,useMemo,useRef,useState} from "react";
 import type {ChangeEvent,FormEvent} from "react";
-import type {QuoteNote,QuoteStatus} from "@/lib/quote-types";
+import type {QuoteNote,QuoteStatus,QuoteConversionSummary,QuoteEmailStatus} from "@/lib/quote-types";
 import {quoteStatusLabels} from "@/lib/quote-types";
 
 type FormState={firstName:string;lastName:string;phone:string;email:string;address:string;service:string;description:string;status:QuoteStatus;reminderAt:string};
 const blank:FormState={firstName:"",lastName:"",phone:"",email:"",address:"",service:"",description:"",status:"a_traiter",reminderAt:""};
 const services=["Déménagement","Nettoyage","Transport et livraison","Débarras","Montage de meubles","Petits travaux et jardinage","Location de camion","Autre"];
-type ExistingAppointment={id:string;customerName:string;preferredDate:string};
+type ExistingAppointment={id:string;customerName:string;preferredDate:string;status:string};
+const emptyConversionSummary:QuoteConversionSummary={websiteQuoteRequests:0,websiteAppointmentRequests:0,websiteConfirmedAppointments:0,quoteLinkedAppointments:0,notificationFollowUp:0};
+const emailStatusText:Record<QuoteEmailStatus,string>={not_applicable:"Non concerné",pending:"À vérifier",accepted:"Accepté par Resend",failed:"Échec d’envoi"};
+function quoteReference(id:string){return "SS-"+id.replace(/-/g,"").slice(0,8).toUpperCase()}
 type NewAppointmentForm={name:string;email:string;phone:string;address:string;requestType:string;reason:string;startsAt:string;adminNotes:string};
 function appointmentFromNote(note:QuoteNote):NewAppointmentForm{
   const service=note.service.toLowerCase();
@@ -55,6 +58,7 @@ export function CarnetClient(){
   const [message,setMessage]=useState("");
   const [loading,setLoading]=useState(true);
   const [appointments,setAppointments]=useState<ExistingAppointment[]>([]);
+  const [conversionSummary,setConversionSummary]=useState<QuoteConversionSummary>(emptyConversionSummary);
   const [uploading,setUploading]=useState(false);
   const [newAppointment,setNewAppointment]=useState<NewAppointmentForm|null>(null);
   const [creatingAppointment,setCreatingAppointment]=useState(false);
@@ -64,6 +68,7 @@ export function CarnetClient(){
   const camera=useRef<HTMLInputElement>(null);
   const files=useRef<HTMLInputElement>(null);
   const selected=notes.find(n=>n.id===selectedId)||null;
+  const selectedAppointment=selected?.appointmentId?appointments.find(a=>a.id===selected.appointmentId)||null:null;
   useEffect(()=>{
     const id=selected?.appointmentId;
     if(!id){setEmailStatus("unknown");return}
@@ -79,12 +84,13 @@ export function CarnetClient(){
     try{
       const data=await responseMessage(await fetch("/api/gestion/carnet",{cache:"no-store"}));
       setNotes(data.notes||[]);
+      setConversionSummary(data.conversionSummary||emptyConversionSummary);
       setError("");
     }catch(e){setError(e instanceof Error?e.message:"Chargement impossible")}
     finally{setLoading(false)}
   }
   useEffect(()=>{void refresh();fetch("/api/gestion/rendez-vous",{cache:"no-store"})
-    .then(r=>r.ok?r.json():{appointments:[]}).then(d=>setAppointments((d.appointments||[]).map((a:ExistingAppointment)=>({id:a.id,customerName:a.customerName,preferredDate:a.preferredDate}))))
+    .then(r=>r.ok?r.json():{appointments:[]}).then(d=>setAppointments((d.appointments||[]).map((a:ExistingAppointment)=>({id:a.id,customerName:a.customerName,preferredDate:a.preferredDate,status:a.status}))))
     .catch(()=>{});},[]);
   const filtered=useMemo(()=>notes.filter(note=>{
     const text=[note.firstName,note.lastName,note.phone,note.address,note.service,note.description].join(" ").toLowerCase();
@@ -182,7 +188,13 @@ export function CarnetClient(){
     }finally{setCreatingAppointment(false)}
   }
   return <div className="carnet-layout">
-    <div className="carnet-heading"><div><p className="admin-kicker">Gestion des demandes</p><h1>Carnet de devis</h1><p>Coordonnées, travaux, photos et suivi : tout dans une fiche.</p></div><button type="button" className="admin-primary" onClick={createNew}>+ Nouvelle note</button></div>
+    <div className="carnet-heading"><div><p className="admin-kicker">Gestion des demandes</p><h1>Carnet de devis</h1><p>Demandes web, devis et rendez-vous suivis dans une fiche.</p></div><button type="button" className="admin-primary" onClick={createNew}>+ Nouvelle note</button></div>
+    <section className="carnet-conversion-summary" aria-label="Suivi des demandes reçues par le site">
+      <div><span>Demandes de devis via le site</span><strong>{conversionSummary.websiteRequests}</strong></div>
+      <div><span>Rendez-vous liés</span><strong>{conversionSummary.linkedAppointments}</strong></div>
+      <div><span>Rendez-vous confirmés attribués au site</span><strong>{conversionSummary.confirmedAppointments}</strong></div>
+      <div><span>Notifications e-mail à vérifier</span><strong>{conversionSummary.notificationFollowUp}</strong></div>
+    </section>
     {error&&<p className="carnet-alert" role="alert">{error}</p>}
     {message&&<p className="carnet-success" role="status">{message}</p>}
     <div className="carnet-columns">
@@ -197,12 +209,19 @@ export function CarnetClient(){
           <button type="button" key={note.id} className={"carnet-entry"+(note.id===selectedId?" selected":"")} onClick={()=>select(note)}>
             <strong>{[note.firstName,note.lastName].filter(Boolean).join(" ")}</strong>
             <small>{note.service||"Prestation à préciser"} · {note.phone}</small>
+            {note.source==="website"&&<small className="carnet-origin">Formulaire du site · {quoteReference(note.id)}</small>}
             <span>{quoteStatusLabels[note.status]}</span>
             <small>{note.photos.length} photo(s)</small>
           </button>)}</div>
       </aside>
       <section className="carnet-editor">
         <h2>{selected?"Modifier la fiche":"Nouvelle demande"}</h2>
+        {selected?.source==="website"&&<div className="carnet-provenance" role="status">
+          <p><strong>Origine :</strong> Formulaire de devis du site · Référence {quoteReference(selected.id)}</p>
+          <p><strong>Notification interne :</strong> {emailStatusText[selected.internalEmailStatus]} · <strong>Confirmation demandeur :</strong> {emailStatusText[selected.customerEmailStatus]}</p>
+          {selected.appointmentId&&<p><strong>Rendez-vous lié :</strong> {selectedAppointment?selectedAppointment.preferredDate+" · "+selectedAppointment.status:"lié au calendrier"}</p>}
+          {!selected.appointmentId&&<p>Aucun rendez-vous n’est encore associé à cette demande.</p>}
+        </div>}
         <form onSubmit={save}>
           <div className="carnet-two">
             <label>Prénom<input value={form.firstName} maxLength={100} onChange={e=>setField("firstName",e.target.value)} placeholder="Prénom"/></label>
@@ -245,7 +264,7 @@ export function CarnetClient(){
           <h3>Rendez-vous associé (facultatif)</h3>
           <select aria-label="Associer un rendez-vous existant" value={selected.appointmentId||""} disabled={busy} onChange={e=>void linkAppointment(e.target.value)}>
             <option value="">Aucun rendez-vous associé</option>
-            {appointments.map(a=><option key={a.id} value={a.id}>{a.customerName} · {a.preferredDate}</option>)}
+            {appointments.map(a=><option key={a.id} value={a.id}>{a.customerName} · {a.preferredDate} · {a.status}</option>)}
           </select>
           {!newAppointment?<button type="button" className="carnet-add-appointment" disabled={busy||creatingAppointment||!!selected.appointmentId} onClick={()=>{setError("");setMessage("");setNewAppointment(appointmentFromNote(selected));}}>＋ Créer un rendez-vous depuis cette fiche</button>:<form className="carnet-new-appointment" onSubmit={createAppointmentFromNote}>
             <h4>Nouveau rendez-vous pour cette fiche</h4>

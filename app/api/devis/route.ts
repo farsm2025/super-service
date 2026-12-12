@@ -44,6 +44,7 @@ export async function POST(req:Request){
     const note=await createQuoteNote(noteInput({
       firstName,lastName,phone,email,address:fullAddress,service,description,status:"a_traiter"
     }),"website");
+    if(!note)throw new Error("La demande n’a pas été retrouvée après son enregistrement.");
     const reference=`SS-${note.id.replace(/-/g,"").slice(0,8).toUpperCase()}`;
     const notificationStatus=await sendQuoteRequest({
       name,phone,address,email,service,city,date,message

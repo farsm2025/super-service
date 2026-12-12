@@ -177,7 +177,16 @@ export default function Page() {
             comprendre le travail à prévoir.
           </p>
           <p>
-            Vous pouvez transmettre ces informations dans votre{" "}
+            Le formulaire de devis ne permet pas de joindre des fichiers.
+            Après l’envoi de votre demande, vous pouvez transmettre vos photos
+            par{" "}
+            <a className="contextual-link" href="https://wa.me/41783223368">
+              WhatsApp
+            </a>{" "}
+            en rappelant votre nom et la commune concernée.
+          </p>
+          <p>
+            Vous pouvez transmettre les autres informations dans votre{" "}
             <Link className="contextual-link" href="/devis">
               demande de devis gratuite
             </Link>

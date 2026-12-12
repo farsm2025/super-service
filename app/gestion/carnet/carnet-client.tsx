@@ -172,10 +172,10 @@ export function CarnetClient(){
     let createdId:string|null=null;
     try{
       const data=await responseMessage(await fetch("/api/gestion/rendez-vous",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(newAppointment)}));
-      const appointment=data.appointment as {id?:string;customerName?:string;preferredDate?:string};
+      const appointment=data.appointment as {id?:string;customerName?:string;preferredDate?:string;status?:string};
       if(!appointment?.id)throw new Error("Création non confirmée par le calendrier.");
       createdId=appointment.id;
-      setAppointments(old=>[...old,{id:appointment.id!,customerName:appointment.customerName||newAppointment.name,preferredDate:appointment.preferredDate||newAppointment.startsAt.slice(0,10)}]);
+      setAppointments(old=>[...old,{id:appointment.id!,customerName:appointment.customerName||newAppointment.name,preferredDate:appointment.preferredDate||newAppointment.startsAt.slice(0,10),status:appointment.status||"confirmed"}]);
       const association=await responseMessage(await fetch("/api/gestion/carnet/"+selected.id,{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({action:"link_appointment",appointmentId:appointment.id})}));
       if(!association.note?.appointmentId)throw new Error("Association non confirmée.");
       await refresh();setNewAppointment(null);
@@ -190,10 +190,11 @@ export function CarnetClient(){
   return <div className="carnet-layout">
     <div className="carnet-heading"><div><p className="admin-kicker">Gestion des demandes</p><h1>Carnet de devis</h1><p>Demandes web, devis et rendez-vous suivis dans une fiche.</p></div><button type="button" className="admin-primary" onClick={createNew}>+ Nouvelle note</button></div>
     <section className="carnet-conversion-summary" aria-label="Suivi des demandes reçues par le site">
-      <div><span>Demandes de devis via le site</span><strong>{conversionSummary.websiteRequests}</strong></div>
-      <div><span>Rendez-vous liés</span><strong>{conversionSummary.linkedAppointments}</strong></div>
-      <div><span>Rendez-vous confirmés attribués au site</span><strong>{conversionSummary.confirmedAppointments}</strong></div>
-      <div><span>Notifications e-mail à vérifier</span><strong>{conversionSummary.notificationFollowUp}</strong></div>
+      <div><span>Total devis reçus par le site</span><strong>{conversionSummary.websiteQuoteRequests}</strong></div>
+      <div><span>Demandes de rendez-vous du site</span><strong>{conversionSummary.websiteAppointmentRequests}</strong></div>
+      <div><span>Rendez-vous du site confirmés</span><strong>{conversionSummary.websiteConfirmedAppointments}</strong></div>
+      <div><span>Devis du site liés à un rendez-vous</span><strong>{conversionSummary.quoteLinkedAppointments}</strong></div>
+      <div><span>E-mails à vérifier</span><strong>{conversionSummary.notificationFollowUp}</strong></div>
     </section>
     {error&&<p className="carnet-alert" role="alert">{error}</p>}
     {message&&<p className="carnet-success" role="status">{message}</p>}

@@ -2,3 +2,13 @@
 .carnet-add-appointment{margin-top:13px;border:1px solid #1768ac;background:#eef6fb;color:#155789;border-radius:9px;padding:12px 15px;font-weight:800;cursor:pointer}.carnet-add-appointment:disabled{opacity:.55;cursor:not-allowed}.carnet-new-appointment{margin-top:14px;padding:16px;border:1px solid var(--admin-border);border-radius:12px;background:#f7f9fa;display:grid;gap:13px}.carnet-new-appointment h4{margin:0;font-size:1.05rem}.carnet-new-appointment p{margin:0;color:#566675;font-size:.88rem}.carnet-appointment-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.carnet-appointment-actions>button:last-child{border:1px solid #9fb2c1;border-radius:9px;padding:10px 16px;background:#fff;cursor:pointer}
 
 .carnet-delete-section{margin-top:28px;padding-top:18px;border-top:1px solid var(--admin-border)}.carnet-delete-btn{padding:11px 14px;border-radius:9px;border:1px solid #b82f38;background:#fff5f5;color:#a12631;font-weight:800;cursor:pointer}.carnet-delete-btn:disabled{opacity:.5;cursor:not-allowed}.carnet-delete-section p{font-size:.85rem;color:#667784}.carnet-email-status{border:1px solid var(--admin-border);border-radius:9px;background:#f7f9fa;margin-top:12px;padding:11px}.carnet-email-status p{margin:0 0 8px}.carnet-email-status button{border:1px solid #1768ac;border-radius:9px;background:#eef6fb;color:#155789;font-weight:800;padding:10px;cursor:pointer}
+
+.carnet-conversion-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 18px}
+.carnet-conversion-summary>div{display:grid;gap:7px;min-width:0;padding:13px 15px;border:1px solid var(--admin-border);border-radius:11px;background:#fff}
+.carnet-conversion-summary span{font-size:.8rem;color:#64717d}
+.carnet-conversion-summary strong{font-size:1.4rem;color:#155789}
+.carnet-origin{color:#155789!important;font-weight:800}
+.carnet-provenance{margin:0 0 18px;padding:12px 14px;border:1px solid #c7d9e8;border-radius:10px;background:#f1f7fb;color:#29455d;font-size:.9rem}
+.carnet-provenance p{margin:3px 0}
+@media(max-width:900px){.carnet-conversion-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.carnet-conversion-summary{grid-template-columns:minmax(0,1fr)}}

@@ -46,4 +46,24 @@ export async function sendEndOfJobReviewRequest({name,email}:{name:string,email:
     </div>`,"info@super-service.ch");
 }
 
-export async function sendQuoteRequest(body:Record<string,string>){const name=escapeHtml(body.name.trim());const phone=escapeHtml(body.phone.trim());const address=escapeHtml(body.address.trim());const email=body.email.trim().toLowerCase();const service=escapeHtml(body.service.trim());const city=escapeHtml(body.city.trim());const date=escapeHtml(body.date?.trim()||"Date non précisée");const message=lineBreaks(body.message.trim());const internalMessage=`<h1>Nouvelle demande de devis</h1><p><strong>Service :</strong> ${service}</p><p><strong>Client :</strong> ${name}<br><strong>Téléphone :</strong> ${phone}<br><strong>E-mail :</strong> ${escapeHtml(email)}<br><strong>Adresse :</strong> ${address}<br><strong>Commune :</strong> ${city}<br><strong>Date souhaitée :</strong> ${date}</p><p><strong>Message :</strong><br>${message}</p>`;const customerMessage=`<h1>Nous avons bien reçu votre demande</h1><p>Bonjour ${name},</p><p>Merci d’avoir contacté Super-Service. Nous avons bien reçu votre demande concernant <strong>${service}</strong>.</p><p>Notre équipe va l’étudier et vous répondra dans les meilleurs délais, généralement sous 24 heures.</p><p>Pour compléter votre demande, vous pouvez répondre directement à cet e-mail ou nous contacter au <a href="tel:+41783223368">+41 78 322 33 68</a>.</p><p>Cordialement,<br><strong>L’équipe Super-Service</strong><br><a href="mailto:info@super-service.ch">info@super-service.ch</a></p>`;await mail(emailTo,`Nouvelle demande de devis – ${body.service.trim()}`,internalMessage,email);await mail(email,"Nous avons bien reçu votre demande de devis",customerMessage,"info@super-service.ch")}
+export async function sendQuoteRequest(body:Record<string,string>,reference:string){
+  const name=escapeHtml(body.name.trim());
+  const phone=escapeHtml(body.phone.trim());
+  const address=escapeHtml(body.address.trim());
+  const email=body.email.trim().toLowerCase();
+  const service=escapeHtml(body.service.trim());
+  const city=escapeHtml(body.city.trim());
+  const date=escapeHtml(body.date?.trim()||"Date non précisée");
+  const message=lineBreaks(body.message.trim());
+  const safeReference=escapeHtml(reference);
+  const internalMessage=`<h1>Nouvelle demande de devis</h1><p><strong>Référence :</strong> ${safeReference}</p><p><strong>Service :</strong> ${service}</p><p><strong>Client :</strong> ${name}<br><strong>Téléphone :</strong> ${phone}<br><strong>E-mail :</strong> ${escapeHtml(email)}<br><strong>Adresse :</strong> ${address}<br><strong>Commune :</strong> ${city}<br><strong>Date souhaitée :</strong> ${date}</p><p><strong>Message :</strong><br>${message}</p>`;
+  const customerMessage=`<h1>Nous avons bien reçu votre demande</h1><p>Bonjour ${name},</p><p>Merci d’avoir contacté Super-Service. Nous avons bien reçu votre demande concernant <strong>${service}</strong>.</p><p>Votre référence est <strong>${safeReference}</strong>. Notre équipe va étudier votre demande et vous répondra dans les meilleurs délais, généralement sous 24 heures.</p><p>Pour compléter votre demande, vous pouvez répondre directement à cet e-mail ou nous contacter au <a href="tel:+41783223368">+41 78 322 33 68</a>.</p><p>Cordialement,<br><strong>L’équipe Super-Service</strong><br><a href="mailto:info@super-service.ch">info@super-service.ch</a></p>`;
+  const [internal,customer]=await Promise.allSettled([
+    mail(emailTo,`Nouvelle demande de devis [${reference}] – ${body.service.trim()}`,internalMessage,email),
+    mail(email,`Nous avons bien reçu votre demande de devis [${reference}]`,customerMessage,"info@super-service.ch")
+  ]);
+  return {
+    internalEmailStatus:internal.status==="fulfilled"?"accepted" as const:"failed" as const,
+    customerEmailStatus:customer.status==="fulfilled"?"accepted" as const:"failed" as const
+  };
+}

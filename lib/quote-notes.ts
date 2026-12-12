@@ -13,21 +13,23 @@ function quoteDatabase(){
 }
 const database=quoteDatabase;
 
-import {quoteStatuses,type QuoteNote,type QuoteStatus} from "./quote-types";
+import {quoteStatuses,type QuoteNote,type QuoteStatus,type QuoteSource,type QuoteEmailStatus,type QuoteConversionSummary} from "./quote-types";
 type QuoteRow={id:string;first_name:string;last_name:string;phone:string;email:string;address:string;
  service:string;description:string;status:QuoteStatus;appointment_id:string|null;reminder_at:string|null;
+ source:QuoteSource;internal_email_status:QuoteEmailStatus;customer_email_status:QuoteEmailStatus;
  created_at:string;updated_at:string};
 type PhotoRow={id:string;quote_id:string;filename:string;caption:string;created_at:string};
 function mapped(row:QuoteRow,photos:PhotoRow[]):QuoteNote{
   return {id:row.id,firstName:row.first_name,lastName:row.last_name,phone:row.phone,
     email:row.email,address:row.address,service:row.service,description:row.description,
-    status:row.status,appointmentId:row.appointment_id,reminderAt:row.reminder_at,
+    status:row.status,source:row.source,internalEmailStatus:row.internal_email_status,
+    customerEmailStatus:row.customer_email_status,appointmentId:row.appointment_id,reminderAt:row.reminder_at,
     createdAt:row.created_at,updatedAt:row.updated_at,
     photos:photos.filter(p=>p.quote_id===row.id).map(p=>({
       id:p.id,filename:p.filename,caption:p.caption,createdAt:p.created_at
     }))};
 }
-const columns="id,first_name,last_name,phone,email,address,service,description,status,appointment_id,reminder_at,created_at,updated_at";
+const columns="id,first_name,last_name,phone,email,address,service,description,status,source,internal_email_status,customer_email_status,appointment_id,reminder_at,created_at,updated_at";
 export async function listQuoteNotes():Promise<QuoteNote[]>{
   const sql=database();
   const notes=await sql.query(`SELECT ${columns} FROM quote_notes ORDER BY updated_at DESC LIMIT 500`,[]) as QuoteRow[];
@@ -53,13 +55,29 @@ export function noteInput(body:Record<string,unknown>){
     status:quoteStatuses.includes(status as QuoteStatus)?status as QuoteStatus:"a_traiter" as QuoteStatus,
     appointmentId:field("appointmentId",40)||null,reminderAt};
 }
-export async function createQuoteNote(input:ReturnType<typeof noteInput>){
+export async function createQuoteNote(input:ReturnType<typeof noteInput>,source:QuoteSource="manual"){
   const sql=database();
+  const emailStatus:QuoteEmailStatus=source==="website"?"pending":"not_applicable";
   const rows=await sql.query(
-    `INSERT INTO quote_notes(first_name,last_name,phone,email,address,service,description,status,reminder_at)
-      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
-    [input.firstName,input.lastName,input.phone,input.email,input.address,input.service,input.description,input.status,input.reminderAt]);
+    `INSERT INTO quote_notes(first_name,last_name,phone,email,address,service,description,status,reminder_at,source,internal_email_status,customer_email_status)
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$11) RETURNING id`,
+    [input.firstName,input.lastName,input.phone,input.email,input.address,input.service,input.description,input.status,input.reminderAt,source,emailStatus]);
   return getQuoteNote(String(rows[0].id));
+}
+export async function updateQuoteNotificationStatus(id:string,status:{internalEmailStatus:Extract<QuoteEmailStatus,"accepted"|"failed">;customerEmailStatus:Extract<QuoteEmailStatus,"accepted"|"failed">}){
+  const sql=database();
+  await sql.query("UPDATE quote_notes SET internal_email_status=$2,customer_email_status=$3,updated_at=now() WHERE id=$1 AND source='website'",[id,status.internalEmailStatus,status.customerEmailStatus]);
+}
+export async function getQuoteConversionSummary():Promise<QuoteConversionSummary>{
+  const sql=database();
+  const rows=await sql.query(`SELECT
+    (SELECT COUNT(*)::int FROM quote_notes WHERE source='website') AS website_quote_requests,
+    (SELECT COUNT(*)::int FROM appointments WHERE source='client') AS website_appointment_requests,
+    (SELECT COUNT(*)::int FROM appointments WHERE source='client' AND status='confirmed') AS website_confirmed_appointments,
+    (SELECT COUNT(*)::int FROM quote_notes WHERE source='website' AND appointment_id IS NOT NULL) AS quote_linked_appointments,
+    (SELECT COUNT(*)::int FROM quote_notes WHERE source='website' AND (internal_email_status IN ('pending','failed') OR customer_email_status IN ('pending','failed'))) AS notification_follow_up`,[]) as Array<{website_quote_requests:number;website_appointment_requests:number;website_confirmed_appointments:number;quote_linked_appointments:number;notification_follow_up:number}>;
+  const row=rows[0];
+  return {websiteQuoteRequests:Number(row?.website_quote_requests||0),websiteAppointmentRequests:Number(row?.website_appointment_requests||0),websiteConfirmedAppointments:Number(row?.website_confirmed_appointments||0),quoteLinkedAppointments:Number(row?.quote_linked_appointments||0),notificationFollowUp:Number(row?.notification_follow_up||0)};
 }
 export async function updateQuoteNote(id:string,input:ReturnType<typeof noteInput>){
   const sql=database();
@@ -73,6 +91,20 @@ export async function updateQuoteNote(id:string,input:ReturnType<typeof noteInpu
 }
 export async function linkQuoteAppointment(id:string,appointmentId:string|null){
   const sql=database();
+  if(appointmentId){
+    const matches=await sql.query(`SELECT q.phone AS quote_phone,q.email AS quote_email,a.customer_phone,a.customer_email
+      FROM quote_notes q JOIN appointments a ON a.id=$2 WHERE q.id=$1 LIMIT 1`,[id,appointmentId]) as Array<{quote_phone:string|null;quote_email:string|null;customer_phone:string|null;customer_email:string|null}>;
+    if(!matches.length)return null;
+    const row=matches[0];
+    const digits=(value:string|null|undefined)=>(value||"").replace(/\D/g,"");
+    const samePhone=digits(row.quote_phone)===digits(row.customer_phone)&&digits(row.quote_phone).length>=7;
+    const quoteEmail=(row.quote_email||"").trim().toLowerCase(); 
+    const customerEmail=(row.customer_email||"").trim().toLowerCase(); 
+    const sameEmail=Boolean(quoteEmail)&&quoteEmail===customerEmail;
+    if(!samePhone&&!sameEmail)throw new Error("Le rendez-vous ne correspond pas au téléphone ou à l’e-mail de cette fiche.");
+    const alreadyLinked=await sql.query("SELECT 1 FROM quote_notes WHERE appointment_id=$1 AND id<>$2 LIMIT 1",[appointmentId,id]);
+    if(alreadyLinked.length)throw new Error("Ce rendez-vous est déjà associé à une autre fiche de devis.");
+  }
   const rows=await sql.query("UPDATE quote_notes SET appointment_id=$2,updated_at=now() WHERE id=$1 RETURNING id",[id,appointmentId]);
   return rows.length?getQuoteNote(id):null;
 }

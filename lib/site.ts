@@ -1,6 +1,6 @@
 export const SITE_URL = process.env.VERCEL_ENV==="preview"
   ? (process.env.VERCEL_URL?`https://${process.env.VERCEL_URL}`:"http://localhost:3000")
-  : "https://super-service.ch";
+  : process.env.SUPEREQUIPE_CANONICAL === "true" ? "https://superequipe.ch" : "https://super-service.ch";
 
 export const SITE_LAUNCHED = process.env.SITE_LAUNCHED === "true" && process.env.VERCEL_ENV !== "preview";
 

@@ -1,3 +1,4 @@
+import {companyText} from "./company-text";
 import {createClient} from "@sanity/client";
 export const sanityClient=createClient({
   projectId:process.env.NEXT_PUBLIC_SANITY_PROJECT_ID||"hk158c3c",
@@ -41,7 +42,7 @@ export async function getRealizations(service?:string,featuredOnly=false):Promis
       {next:{revalidate:60}},
     );
     const requestedService=service?normalizeService(service):undefined;
-    return items.filter((item)=>{
+    return items.map(item=>({...item,title:companyText(item.title),description:item.description?companyText(item.description):item.description,imageAlt:item.imageAlt?companyText(item.imageAlt):item.imageAlt})).filter((item)=>{
       if(featuredOnly&&item.featured!==true)return false;
       if(!requestedService)return true;
       return typeof item.service==="string"&&normalizeService(item.service)===requestedService;
@@ -63,7 +64,7 @@ export async function getPublishedTestimonials():Promise<PublicTestimonial[]>{
     return items.map((item)=>{
       const rawDate=item.publishedAt||item.verifiedAt||item.submittedAt;
       const parsedDate=rawDate?new Date(rawDate):null;
-      return{_id:item._id,name:item.name,text:item.comment,service:item.service||"Multiservices",rating:Math.max(1,Math.min(5,item.rating||5)),date:parsedDate&&!Number.isNaN(parsedDate.getTime())?formatter.format(parsedDate):"Avis récent"};
+      return{_id:item._id,name:item.name,text:companyText(item.comment),service:item.service||"Multiservices",rating:Math.max(1,Math.min(5,item.rating||5)),date:parsedDate&&!Number.isNaN(parsedDate.getTime())?formatter.format(parsedDate):"Avis récent"};
     });
   }catch(error){
     console.error("Unable to load published Sanity reviews",error);

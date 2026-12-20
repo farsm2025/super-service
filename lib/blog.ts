@@ -1,3 +1,4 @@
+import {companyText} from "./company-text";
 import {articleMarkdown} from "./blog-content";
 import {nettoyageArticleMarkdown} from "./blog-content-nettoyage";
 import {locationCamionArticleMarkdown} from "./blog-content-location-camion";
@@ -74,16 +75,16 @@ export async function getBlogPosts():Promise<BlogPost[]>{
    if(!item.slug||!item.title||!item.body)continue;
    const existing=merged.get(item.slug);
    merged.set(item.slug,{
-     slug:item.slug,title:item.title,
+     slug:item.slug,title:companyText(item.title),
      publishedAt:item.publishedAt,
      updatedAt:item.updatedAt||item.publishedAt,
-     excerpt:item.excerpt||item.title,
+     excerpt:companyText(item.excerpt||item.title),
      category:item.category||"Conseils",
-     seoTitle:item.seoTitle||item.title,
-     seoDescription:item.seoDescription||item.excerpt||item.title,
+     seoTitle:companyText(item.seoTitle||item.title),
+     seoDescription:companyText(item.seoDescription||item.excerpt||item.title),
      image:item.image||existing?.image||originalBlogPost.image,
-     imageAlt:item.imageAlt||item.title,
-     body:item.body,
+     imageAlt:companyText(item.imageAlt||item.title),
+     body:companyText(item.body),
    });
  }
  return [...merged.values()].sort((a,b)=>b.publishedAt.localeCompare(a.publishedAt));

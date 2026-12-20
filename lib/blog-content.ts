@@ -205,7 +205,7 @@ Les économies les plus simples commencent souvent avant le jour J : réduire le
 
 ### Quel camion choisir pour déménager à Lausanne ?
 
-Pour quelques cartons ou un meuble isolé, un petit utilitaire peut suffire. Pour un déménagement plus important, évaluez le volume de vos meubles et vérifiez les dimensions intérieures, la charge utile et l'accès aux deux immeubles. Les grands fourgons et camions de 17 à 20 m³ peuvent limiter les trajets, mais ils ne conviennent pas à toutes les rues ou tous les parkings. Vous trouverez les véhicules proposés par Super-Service sur notre page de location de camion.
+Pour quelques cartons ou un meuble isolé, un petit utilitaire peut suffire. Pour un déménagement plus important, évaluez le volume de vos meubles et vérifiez les dimensions intérieures, la charge utile et l'accès aux deux immeubles. Les grands fourgons et camions de 17 à 20 m³ peuvent limiter les trajets, mais ils ne conviennent pas à toutes les rues ou tous les parkings. Vous trouverez les véhicules proposés par SuperEquipe sur notre page de location de camion.
 
 ### Combien coûte un déménagement à Lausanne ?
 
@@ -229,8 +229,8 @@ Oui, à condition de coordonner les horaires. Le transport doit libérer les pi�
 
 ## Besoin d’aide pour organiser votre déménagement ?
 
-Super Service propose des prestations de déménagement, de transport, de débarras, de montage de meubles et de nettoyage de fin de bail.
+SuperEquipe propose des prestations de déménagement, de transport, de débarras, de montage de meubles et de nettoyage de fin de bail.
 
 Pour préparer votre demande, indiquez vos deux adresses, la date souhaitée, les étages et les meubles à transporter. Quelques photos permettront aussi de mieux comprendre vos besoins.
 
-Découvrez les services de Super Service et demandez votre devis.`;
+Découvrez les services de SuperEquipe et demandez votre devis.`;

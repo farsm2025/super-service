@@ -86,7 +86,7 @@
   }
 }
 
-/* Super-Service iPhone: visible calendar refresh state and accidental filter protection. */
+/* SuperEquipe iPhone: visible calendar refresh state and accidental filter protection. */
 .calendar-sync{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:12px 0;padding:12px 14px;background:#eaf6f0;color:#16563c;border:1px solid #b7dec8;border-radius:10px;font-size:.86rem}
 .calendar-sync p{margin:6px 0 0;line-height:1.45}
 .calendar-sync button,.calendar-filter-alert button{background:#fff;border:1px solid currentColor;border-radius:8px;padding:8px 11px;font-weight:750;cursor:pointer}

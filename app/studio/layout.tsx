@@ -1,8 +1,8 @@
 import type {Metadata} from "next";
 
 export const metadata:Metadata={
-  title:"Super-Service Studio",
-  description:"Gestion des photos et du contenu du site Super-Service.",
+  title:"SuperEquipe Studio",
+  description:"Gestion des photos et du contenu du site SuperEquipe.",
   manifest:"/studio/manifest.webmanifest",
   icons:{
     icon:[{url:"/studio-icon.svg",type:"image/svg+xml"}],
@@ -11,7 +11,7 @@ export const metadata:Metadata={
   },
   appleWebApp:{
     capable:true,
-    title:"Super-Service Studio",
+    title:"SuperEquipe Studio",
     statusBarStyle:"default",
   },
   robots:{index:false,follow:false},

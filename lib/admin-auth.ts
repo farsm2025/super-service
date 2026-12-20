@@ -3,7 +3,7 @@ import {cookies} from "next/headers";
 import {database} from "./db";
 
 export const sessionCookieName="super_service_admin_session";
-const adminEmail=(process.env.ADMIN_EMAIL||process.env.EMAIL_TO||"info@super-service.ch").toLowerCase();
+const adminEmail=(process.env.ADMIN_EMAIL||process.env.EMAIL_TO||"info@superequipe.ch").toLowerCase();
 const hash=(value:string)=>createHash("sha256").update(value).digest("hex");
 
 export function createSecret(){return randomBytes(32).toString("base64url")}

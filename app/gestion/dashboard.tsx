@@ -130,7 +130,7 @@ export function Dashboard({initialAppointments, initialSelectedId}: {initialAppo
     if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
     const seen = JSON.parse(sessionStorage.getItem("appointment-notifications") || "[]") as string[];
     const notify = appointments.filter(item => !seen.includes(item.id) && item.status === "new_request");
-    notify.forEach(item => new Notification("Nouvelle demande Super-Service", {body: `${item.customerName} · ${item.requestType}`}));
+    notify.forEach(item => new Notification("Nouvelle demande SuperEquipe", {body: `${item.customerName} · ${item.requestType}`}));
     sessionStorage.setItem("appointment-notifications", JSON.stringify([...new Set([...seen, ...notify.map(item => item.id)])].slice(-100)));
   }, [appointments]);
 
@@ -213,7 +213,7 @@ export function Dashboard({initialAppointments, initialSelectedId}: {initialAppo
   }
 
   return <div className="admin-app">
-    <header className="admin-top"><div><span className="admin-brand">SUPER-SERVICE</span><p>Gestion des rendez-vous</p></div><div className="top-actions"><a className="carnet-nav-link" href="/gestion/carnet">📓 Carnet de devis</a><a className="carnet-nav-link" href="/gestion/heures">◷ Personnel / Heures</a><button className={`notification-button reminder-${reminderState}`} onClick={toggleReminders} aria-pressed={reminderState==="on"} disabled={reminderState==="working"||reminderState==="loading"} title={reminderState==="on"?"Désactiver les rappels":"Activer les rappels"}><span aria-hidden="true">{reminderState==="on"?"🔔":"🔕"}</span><small>{reminderState==="on"?"Rappels actifs":"Rappels inactifs"}</small></button><form action="/api/gestion/auth/logout" method="post"><button className="admin-ghost">Déconnexion</button></form></div></header>
+    <header className="admin-top"><div><span className="admin-brand">SUPEREQUIPE</span><p>Gestion des rendez-vous</p></div><div className="top-actions"><a className="carnet-nav-link" href="/gestion/carnet">📓 Carnet de devis</a><a className="carnet-nav-link" href="/gestion/heures">◷ Personnel / Heures</a><button className={`notification-button reminder-${reminderState}`} onClick={toggleReminders} aria-pressed={reminderState==="on"} disabled={reminderState==="working"||reminderState==="loading"} title={reminderState==="on"?"Désactiver les rappels":"Activer les rappels"}><span aria-hidden="true">{reminderState==="on"?"🔔":"🔕"}</span><small>{reminderState==="on"?"Rappels actifs":"Rappels inactifs"}</small></button><form action="/api/gestion/auth/logout" method="post"><button className="admin-ghost">Déconnexion</button></form></div></header>
     <main className="admin-main">
       {reminderMessage&&<p className={`reminder-message ${reminderState==="on"?"success":""}`} role="status">{reminderMessage}</p>}
       <section className="today-hero"><div><p className="admin-kicker">Aujourd’hui</p><h1>{todayItems.length} rendez-vous</h1><p>{appointments.length} rendez-vous enregistrés au total · {newCount} demande(s) nouvelle(s)</p></div><button className="admin-primary" onClick={() => setManual(true)}>＋ Ajouter</button></section>

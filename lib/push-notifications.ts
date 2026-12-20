@@ -22,7 +22,7 @@ function configureWebPush(){
   const publicKey=vapidPublicKey();
   const privateKey=process.env.VAPID_PRIVATE_KEY;
   if(!privateKey)throw new Error("VAPID_PRIVATE_KEY is missing");
-  webpush.setVapidDetails("mailto:info@super-service.ch",publicKey,privateKey);
+  webpush.setVapidDetails("mailto:info@superequipe.ch",publicKey,privateKey);
 }
 
 export async function savePushSubscription(subscription:PushSubscription){
@@ -42,7 +42,7 @@ export async function sendPushActivationConfirmation(subscription:PushSubscripti
   if(process.env.VERCEL_ENV==="preview")throw new Error("Notifications push désactivées en prévisualisation.");
   configureWebPush();
   await webpush.sendNotification(subscription,JSON.stringify({
-    title:"Rappels Super-Service activés",
+    title:"Rappels SuperEquipe activés",
     body:"Ce téléphone recevra deux rappels : environ 24 heures avant, puis entre 1 et 2 heures avant chaque rendez-vous.",
     url:"/gestion",
     tag:"super-service-push-activation",

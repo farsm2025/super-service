@@ -33,13 +33,13 @@ export async function sendHoursReport(reportId:string):Promise<{status:string;me
     if(!versions.length)throw Error("Version de décompte introuvable");
     const ver=Number(versions[0].version);const lines=versions[0].lines as HourPdfLine[];
     const file=attachment(report,ver,lines);
-    const from=process.env.EMAIL_FROM||"Super-Service <devis@mail.super-service.ch>";
+    const from=process.env.EMAIL_FROM||"SuperEquipe <info@superequipe.ch>";
     const response=await fetch("https://api.resend.com/emails",{
       method:"POST",
       headers:{"content-type":"application/json",authorization:"Bearer "+resendKey,"Idempotency-Key":"hours-report-"+reportId+"-v"+ver},
-      body:JSON.stringify({from,to:[emailRecipient(destination)],reply_to:process.env.ADMIN_EMAIL||"info@super-service.ch",
-        subject:"Super-Service – Décompte de vos heures",
-        html:"<p>Bonjour "+clean(report.first_name)+" "+clean(report.last_name)+",</p><p>Veuillez trouver en pièce jointe votre décompte des heures et prestations effectuées.</p><p>Ce document détaille les dates, les travaux réalisés, les heures et les montants en CHF.</p><p>Cordialement,<br><strong>L’équipe Super-Service</strong></p>",
+      body:JSON.stringify({from,to:[emailRecipient(destination)],reply_to:process.env.ADMIN_EMAIL||"info@superequipe.ch",
+        subject:"SuperEquipe – Décompte de vos heures",
+        html:"<p>Bonjour "+clean(report.first_name)+" "+clean(report.last_name)+",</p><p>Veuillez trouver en pièce jointe votre décompte des heures et prestations effectuées.</p><p>Ce document détaille les dates, les travaux réalisés, les heures et les montants en CHF.</p><p>Cordialement,<br><strong>L’équipe SuperEquipe</strong></p>",
         attachments:[{filename:"decompte-heures-"+report.cutoff_date+"-v"+ver+".pdf",content:file.toString("base64")}]})
     });
     if(!response.ok)throw Error("Envoi Resend refusé (HTTP "+response.status+")");

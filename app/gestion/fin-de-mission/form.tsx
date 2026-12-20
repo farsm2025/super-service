@@ -24,7 +24,7 @@ export function FinDeMissionForm(){
 
   return <main style={{minHeight:"100vh",background:"#f4f7fb",padding:"clamp(28px,7vw,80px) 20px"}}>
     <section style={{maxWidth:620,margin:"0 auto",background:"#fff",padding:"clamp(28px,5vw,46px)",borderRadius:12,boxShadow:"0 15px 45px #0a315319",borderTop:"4px solid var(--red)"}}>
-      <p className="eyebrow">Super-Service</p>
+      <p className="eyebrow">SuperEquipe</p>
       <h1 style={{fontSize:"clamp(32px,5vw,46px)",lineHeight:1.1,letterSpacing:"-.03em",margin:"0 0 16px",color:"var(--blue)"}}>Fin de mission</h1>
       <p style={{color:"var(--muted)",fontSize:16,margin:"0 0 28px"}}>Envoyez au client un message de remerciement avec un lien pour laisser un avis.</p>
       <form onSubmit={submit} style={{display:"grid",gap:19}}>

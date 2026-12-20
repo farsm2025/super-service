@@ -18,5 +18,10 @@ export const metadata:Metadata={
 };
 
 export default function StudioLayout({children}:{children:React.ReactNode}){
+  if(process.env.VERCEL_ENV==="preview"&&
+    (process.env.NEXT_PUBLIC_SANITY_PROJECT_ID||"hk158c3c")==="hk158c3c"&&
+    (process.env.NEXT_PUBLIC_SANITY_DATASET||"production")==="production"){
+    return <p>Studio indisponible dans cet aperçu. Configurez un jeu de données Sanity de test.</p>;
+  }
   return children;
 }

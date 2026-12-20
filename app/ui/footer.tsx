@@ -6,8 +6,8 @@ export function Footer() {
     <footer className="footer">
       <div className="footer-brand">
         <Image
-          src="/logo-super-service.jpg"
-          alt="Super-Service"
+          src="/images/superequipe/logo-site-1320.webp"
+          alt="SuperEquipe"
           width={260}
           height={131}
         />
@@ -20,7 +20,7 @@ export function Footer() {
             href="https://www.facebook.com/share/19Zxp4Remo/?mibextid=wwXIfr"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Super-Service sur Facebook"
+            aria-label="SuperEquipe sur Facebook"
             title="Facebook"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -31,7 +31,7 @@ export function Footer() {
             href="https://www.tiktok.com/@superservice09?_r=1&_t=ZN-99WwsMzuvxO"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Super-Service sur TikTok"
+            aria-label="SuperEquipe sur TikTok"
             title="TikTok"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -42,7 +42,7 @@ export function Footer() {
             href="https://www.instagram.com/super_service.ch?stkn=MXY4c2V0cXF6b25mdQ%3D%3D&utm_source=qr"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Super-Service sur Instagram"
+            aria-label="SuperEquipe sur Instagram"
             title="Instagram"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -82,7 +82,7 @@ export function Footer() {
         <Link href="/mentions-legales">Mentions légales</Link>
         <Link href="/confidentialite">Confidentialité</Link>
       </div>
-      <small>© 2026 Super-Service. Tous droits réservés.</small>
+      <small>© 2026 SuperEquipe. Tous droits réservés.</small>
     </footer>
   );
 }

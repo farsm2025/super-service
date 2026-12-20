@@ -25,8 +25,8 @@ const websiteSchema = {
   "@type": "WebSite",
   "@id": `${SITE_URL}/#website`,
   url: `${SITE_URL}/`,
-  name: "Super-Service Lausanne",
-  alternateName: "Super-Service",
+  name: "SuperEquipe Lausanne",
+  alternateName: "SuperEquipe",
   inLanguage: "fr-CH",
   publisher: { "@id": `${SITE_URL}/#organization` },
 };
@@ -60,20 +60,20 @@ export default async function Home({searchParams}:{searchParams:SearchParams}) {
       <div><strong>24 h</strong><span>pour votre devis gratuit</span></div><div><strong>Vaud</strong><span>Lausanne et tout le canton</span></div><div><strong>6j/7</strong><span>du lundi au samedi</span></div><div><strong>5★</strong><span>des clients satisfaits</span></div>
     </section>
     <section className="section intro" id="services">
-      <div className="section-heading"><p className="eyebrow">Un seul partenaire, plusieurs solutions</p><h2>Déménagement, nettoyage et location de camion</h2><p>Particuliers, entreprises et régies : pour un <Link className="contextual-link" href="/services/demenagement">déménagement à Lausanne</Link>, un <Link className="contextual-link" href="/services/nettoyage">nettoyage de fin de bail</Link> ou un <Link className="contextual-link" href="/services/transport-et-livraison">transport de meubles</Link> ou une <Link className="contextual-link" href="/services/location-camion">location de camion avec ou sans chauffeur</Link>, Super-Service coordonne vos prestations sans multiplier les interlocuteurs.</p></div>
+      <div className="section-heading"><p className="eyebrow">Un seul partenaire, plusieurs solutions</p><h2>Déménagement, nettoyage et location de camion</h2><p>Particuliers, entreprises et régies : pour un <Link className="contextual-link" href="/services/demenagement">déménagement à Lausanne</Link>, un <Link className="contextual-link" href="/services/nettoyage">nettoyage de fin de bail</Link> ou un <Link className="contextual-link" href="/services/transport-et-livraison">transport de meubles</Link> ou une <Link className="contextual-link" href="/services/location-camion">location de camion avec ou sans chauffeur</Link>, SuperEquipe coordonne vos prestations sans multiplier les interlocuteurs.</p></div>
       <div className="service-grid">{services.map((s, i) => <article className={`service-card ${i < 3 ? "featured" : ""}`} key={s.title}><div className="home-service-photo"><Image src={s.image} alt={s.alt} fill sizes="(max-width:680px) 90vw, (max-width:1000px) 45vw, 350px"/></div><h3>{s.title}</h3><p>{s.text}</p><Link href={s.href}>Découvrir le service <span>→</span></Link></article>)}</div>
       <div className="services-overview-action"><Link className="button button-outline" href="/services">Voir tous nos services</Link></div>
       <aside className="truck-highlight"><div className="truck-highlight-image"><Image src="/images/location-camion/citroen-jumper-exterieur.webp" alt="Camion Citroën Jumper de la flotte de quatre véhicules à louer à Lausanne" fill sizes="(max-width:900px) 100vw,50vw"/></div><div><p className="eyebrow light">Avec ou sans chauffeur</p><h3>Quatre camions de 17 à 20 m³</h3><p>Choisissez l’Iveco Daily 17 m³ ou l’un de nos trois camions de 20 m³, avec ou sans chauffeur.</p><Link className="button button-white" href="/services/location-camion">Comparer les véhicules</Link></div></aside>
     </section>
     <section className="split-section" id="a-propos">
-      <div className="split-visual"><Image src="/logo-super-service.jpg" alt="Équipe Super-Service pour le déménagement, le nettoyage et les petits travaux" width={1320} height={666} sizes="(max-width: 900px) 100vw, 50vw" /></div>
+      <div className="split-visual"><Image src="/images/superequipe/logo-site-1320.webp" alt="Équipe SuperEquipe pour le déménagement, le nettoyage et les petits travaux" width={1320} height={666} sizes="(max-width: 900px) 100vw, 50vw" /></div>
       <div className="split-copy"><p className="eyebrow light">Notre différence</p><h2>Une équipe polyvalente, un service simple et soigné</h2><p>Basée à Lausanne, notre équipe intervient pour vos déménagements, nettoyages et besoins multiservices dans tout le canton de Vaud.</p><ul className="check-list"><li>Un interlocuteur unique pour organiser votre intervention</li><li>Des prestations adaptées aux particuliers et aux entreprises</li><li>Une réponse rapide et un devis gratuit sous 24 h</li><li>Un travail contrôlé avec vous avant notre départ</li></ul><Link className="button button-white" href="/devis">Parler de mon projet</Link></div>
     </section>
     <Realizations featuredOnly />
     <Testimonials items={reviewItems} reviewSent={reviewSent}/>
     <section className="section process"><div className="section-heading compact"><p className="eyebrow">Comment ça marche ?</p><h2>Votre intervention en quatre étapes</h2></div><div className="steps">{steps.map(([n,t,x]) => <article key={n}><span>{n}</span><h3>{t}</h3><p>{x}</p></article>)}</div></section>
     <section className="service-area"><div><p className="eyebrow light">Zone d’intervention</p><h2>Lausanne et tout le canton de Vaud</h2><p>Lausanne, Prilly, Renens, Pully, Morges, Nyon, Yverdon-les-Bains, Vevey, Montreux et les communes environnantes.</p></div><Link className="button button-white" href="/devis">Demander un devis dans ma région</Link></section>
-    <section className="cta-section" id="contact"><p className="eyebrow">Besoin d’un coup de main ?</p><h2>Planifiez votre visite ou votre intervention</h2><p>Choisissez vos disponibilités en ligne. Super-Service vous confirme ensuite la date définitive.</p><div className="hero-actions center"><Link className="button button-primary" href="/rendez-vous">Prenez rendez-vous</Link><Link className="button button-outline" href="/devis">Demander un devis</Link><a className="button button-whatsapp" href="https://wa.me/41783223368">WhatsApp</a></div></section>
+    <section className="cta-section" id="contact"><p className="eyebrow">Besoin d’un coup de main ?</p><h2>Planifiez votre visite ou votre intervention</h2><p>Choisissez vos disponibilités en ligne. SuperEquipe vous confirme ensuite la date définitive.</p><div className="hero-actions center"><Link className="button button-primary" href="/rendez-vous">Prenez rendez-vous</Link><Link className="button button-outline" href="/devis">Demander un devis</Link><a className="button button-whatsapp" href="https://wa.me/41783223368">WhatsApp</a></div></section>
     <Footer />
     <MobileActions />
   </main>;

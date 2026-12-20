@@ -4,8 +4,8 @@ import styles from "./cleaning.module.css";
 const questions=[
   {q:"Quel est le prix d’une entreprise de nettoyage à Lausanne ?",a:"Le prix dépend de la surface, de l’état des locaux, des équipements à nettoyer et du type d’intervention. Décrivez votre besoin et ajoutez des photos pour obtenir un devis adapté."},
   {q:"Peut-on organiser un nettoyage avant l’état des lieux de sortie ?",a:"Oui. Pour un nettoyage de fin de bail, il est préférable d’intervenir après le départ des meubles, avec une marge suffisante avant la restitution des clés. Précisez la date de l’état des lieux."},
-  {q:"Proposez-vous le nettoyage régulier de bureaux ?",a:"Super-Service propose le nettoyage ponctuel ou régulier des bureaux et commerces. Indiquez la superficie, la fréquence envisagée et vos contraintes d’accès pour recevoir une proposition."},
-  {q:"Intervenez-vous en dehors de Lausanne ?",a:"Oui, Super-Service intervient aussi dans le canton de Vaud, notamment autour de Renens, Prilly, Pully et Morges. Transmettez votre adresse pour vérifier les modalités d’intervention."},
+  {q:"Proposez-vous le nettoyage régulier de bureaux ?",a:"SuperEquipe propose le nettoyage ponctuel ou régulier des bureaux et commerces. Indiquez la superficie, la fréquence envisagée et vos contraintes d’accès pour recevoir une proposition."},
+  {q:"Intervenez-vous en dehors de Lausanne ?",a:"Oui, SuperEquipe intervient aussi dans le canton de Vaud, notamment autour de Renens, Prilly, Pully et Morges. Transmettez votre adresse pour vérifier les modalités d’intervention."},
 ];
 
 export function CleaningSections(){
@@ -38,7 +38,7 @@ export function CleaningSections(){
         <p className="eyebrow">Entreprises et commerces</p>
         <h2 id="nettoyage-bureaux-title">Nettoyage de bureaux et locaux professionnels à Lausanne</h2>
         <p>Pour les entreprises, les commerces et les bureaux, nous proposons des prestations de nettoyage ponctuelles ou régulières adaptées aux locaux et aux besoins des occupants. L’entretien peut porter sur les surfaces de travail, les sols, les sanitaires et les espaces communs accessibles, selon le devis.</p>
-        <p>Indiquez la surface à nettoyer, le type de locaux, la fréquence souhaitée et les contraintes d’accès. Super-Service pourra vous proposer une organisation adaptée, sans formule standard imposée.</p>
+        <p>Indiquez la surface à nettoyer, le type de locaux, la fréquence souhaitée et les contraintes d’accès. SuperEquipe pourra vous proposer une organisation adaptée, sans formule standard imposée.</p>
         <Link className="button button-outline" href="/devis">Demander une offre pour vos locaux</Link>
       </div>
     </section>
@@ -48,7 +48,7 @@ export function CleaningSections(){
         <div>
           <p className="eyebrow">Zone d’intervention</p>
           <h2 id="nettoyage-vaud-title">Une entreprise de nettoyage active dans le canton de Vaud</h2>
-          <p>Super-Service propose ses prestations à Lausanne et dans les communes environnantes, notamment Renens, Prilly, Pully et Morges, ainsi que dans d’autres secteurs du canton de Vaud selon la demande.</p>
+          <p>SuperEquipe propose ses prestations à Lausanne et dans les communes environnantes, notamment Renens, Prilly, Pully et Morges, ainsi que dans d’autres secteurs du canton de Vaud selon la demande.</p>
           <p>Que vous soyez un particulier, une entreprise ou une régie, précisez l’adresse de l’intervention pour que nous puissions préparer une offre adaptée.</p>
         </div>
         <div className={styles.panel}>

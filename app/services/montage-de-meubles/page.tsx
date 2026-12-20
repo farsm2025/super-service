@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     "Montage et démontage de lits, armoires, tables, étagères et autres meubles à Lausanne, seul ou avec un déménagement.",
   alternates: { canonical: "/services/montage-de-meubles" },
   openGraph: {
-    title: "Montage de meubles à Lausanne | Super-Service",
+    title: "Montage de meubles à Lausanne | SuperEquipe",
     description:
       "Montage, démontage et remontage de meubles à Lausanne et dans le canton de Vaud, seul ou avec un déménagement.",
     url: "/services/montage-de-meubles",

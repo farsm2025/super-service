@@ -1,10 +1,11 @@
+import {emailRecipient} from "./email-recipient";
 import {SITE_URL} from "./site";
 
 const project=process.env.NEXT_PUBLIC_SANITY_PROJECT_ID||"hk158c3c";
 const dataset=process.env.NEXT_PUBLIC_SANITY_DATASET||"production";
 const sanityToken=process.env.SANITY_API_TOKEN;
 const resend=process.env.RESEND_API_KEY;
-const origin=process.env.SITE_URL||SITE_URL;
+const origin=process.env.VERCEL_ENV==="preview"?SITE_URL:process.env.SITE_URL||SITE_URL;
 const emailFrom="Super-Service <info@mail.super-service.ch>";
 const emailTo=process.env.EMAIL_TO||"info@super-service.ch";
 const moderationSecret=process.env.REVIEW_MODERATION_SECRET||sanityToken;
@@ -15,9 +16,13 @@ export type ReviewAction=Extract<ReviewStatus,"published"|"rejected"|"hidden">;
 export type ReviewRecord={_id:string;name:string;email?:string;service:string;rating:number;comment:string;status:ReviewStatus};
 
 function requireSanity(){if(!project||!sanityToken)throw new Error("Sanity review configuration is missing")}
-async function sanityMutate(mutations:unknown[]){requireSanity();const response=await fetch(`https://${project}.api.sanity.io/v2026-03-01/data/mutate/${dataset}`,{method:"POST",headers:{"content-type":"application/json",authorization:`Bearer ${sanityToken}`},body:JSON.stringify({mutations})});if(!response.ok)throw new Error(`Sanity mutation failed (${response.status})`)}
+async function sanityMutate(mutations:unknown[]){
+  if(process.env.VERCEL_ENV==="preview"&&project==="hk158c3c"&&dataset==="production"){
+    throw new Error("Modification Sanity bloquée en aperçu sur les données de production.");
+  }
+  requireSanity();const response=await fetch(`https://${project}.api.sanity.io/v2026-03-01/data/mutate/${dataset}`,{method:"POST",headers:{"content-type":"application/json",authorization:`Bearer ${sanityToken}`},body:JSON.stringify({mutations})});if(!response.ok)throw new Error(`Sanity mutation failed (${response.status})`)}
 async function sanityQuery<T>(query:string,params:Record<string,string>={}):Promise<T>{requireSanity();const url=new URL(`https://${project}.api.sanity.io/v2026-03-01/data/query/${dataset}`);url.searchParams.set("query",query);Object.entries(params).forEach(([key,value])=>url.searchParams.set(`$${key}`,JSON.stringify(value)));const response=await fetch(url,{headers:{authorization:`Bearer ${sanityToken}`},cache:"no-store"});if(!response.ok)throw new Error(`Sanity query failed (${response.status})`);const payload=await response.json() as {result:T};return payload.result}
-async function mail(to:string,subject:string,html:string,replyTo?:string,from=emailFrom){if(!resend)throw new Error("RESEND_API_KEY is missing");const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"content-type":"application/json",authorization:`Bearer ${resend}`},body:JSON.stringify({from,to:[to],subject,html,...(replyTo?{reply_to:replyTo}:{})})});if(!response.ok){const details=await response.text();console.error("Resend email failed",response.status,details);throw new Error("Email failed")}}
+async function mail(to:string,subject:string,html:string,replyTo?:string,from=emailFrom){if(!resend)throw new Error("RESEND_API_KEY is missing");const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"content-type":"application/json",authorization:`Bearer ${resend}`},body:JSON.stringify({from,to:[emailRecipient(to)],subject,html,...(replyTo?{reply_to:replyTo}:{})})});if(!response.ok){const details=await response.text();console.error("Resend email failed",response.status,details);throw new Error("Email failed")}}
 function escapeHtml(value:string){return value.replace(/[&<>"']/g,(character)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[character]||character)}
 function lineBreaks(value:string){return escapeHtml(value).replace(/\r?\n/g,"<br>")}
 function isReviewAction(value:string):value is ReviewAction{return["published","rejected","hidden"].includes(value)}

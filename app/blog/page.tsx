@@ -9,9 +9,9 @@ import {SITE_URL} from "../../lib/site";
 
 export const metadata:Metadata={
  title:"Blog : conseils déménagement et nettoyage à Lausanne",
- description:"Conseils pratiques Super-Service pour organiser un déménagement à Lausanne, choisir un camion, préparer ses cartons et réussir son nettoyage de fin de bail.",
+ description:"Conseils pratiques SuperEquipe pour organiser un déménagement à Lausanne, choisir un camion, préparer ses cartons et réussir son nettoyage de fin de bail.",
  alternates:{canonical:"/blog"},
- openGraph:{title:"Blog et conseils pratiques | Super-Service Lausanne",description:"Guides pratiques pour préparer votre déménagement et votre nettoyage à Lausanne.",url:"/blog",type:"website"},
+ openGraph:{title:"Blog et conseils pratiques | SuperEquipe Lausanne",description:"Guides pratiques pour préparer votre déménagement et votre nettoyage à Lausanne.",url:"/blog",type:"website"},
 };
 
 export default async function BlogPage(){
@@ -25,7 +25,7 @@ export default async function BlogPage(){
    <section className="blog-index-hero">
      <nav className="blog-breadcrumbs" aria-label="Fil d’Ariane"><Link href="/">Accueil</Link><span aria-hidden="true">›</span><span aria-current="page">Blog</span></nav>
      <p className="eyebrow light">Guides et conseils</p>
-     <h1>Le blog Super-Service</h1>
+     <h1>Le blog SuperEquipe</h1>
      <p>Des conseils concrets pour organiser vos déménagements, transports et nettoyages à Lausanne et dans le canton de Vaud.</p>
    </section>
    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumb)}}/>

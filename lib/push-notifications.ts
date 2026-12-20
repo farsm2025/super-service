@@ -39,6 +39,7 @@ export async function removePushSubscription(endpoint:string){
 }
 
 export async function sendPushActivationConfirmation(subscription:PushSubscription){
+  if(process.env.VERCEL_ENV==="preview")throw new Error("Notifications push désactivées en prévisualisation.");
   configureWebPush();
   await webpush.sendNotification(subscription,JSON.stringify({
     title:"Rappels Super-Service activés",
@@ -54,6 +55,7 @@ function reminderBody(row:DueReminder){
 }
 
 export async function sendDueAppointmentReminders(){
+  if(process.env.VERCEL_ENV==="preview")throw new Error("Notifications push désactivées en prévisualisation.");
   configureWebPush();
   const sql=database();
   // One hourly query handles both reminders. The 24h key remains the appointment

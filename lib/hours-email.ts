@@ -1,3 +1,4 @@
+import {emailRecipient} from "./email-recipient";
 import {database} from "@/lib/db";
 import {generateHoursPdf,type HourPdfLine} from "@/lib/hours-pdf";
 const validEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -36,7 +37,7 @@ export async function sendHoursReport(reportId:string):Promise<{status:string;me
     const response=await fetch("https://api.resend.com/emails",{
       method:"POST",
       headers:{"content-type":"application/json",authorization:"Bearer "+resendKey,"Idempotency-Key":"hours-report-"+reportId+"-v"+ver},
-      body:JSON.stringify({from,to:[destination],reply_to:process.env.ADMIN_EMAIL||"info@super-service.ch",
+      body:JSON.stringify({from,to:[emailRecipient(destination)],reply_to:process.env.ADMIN_EMAIL||"info@super-service.ch",
         subject:"Super-Service – Décompte de vos heures",
         html:"<p>Bonjour "+clean(report.first_name)+" "+clean(report.last_name)+",</p><p>Veuillez trouver en pièce jointe votre décompte des heures et prestations effectuées.</p><p>Ce document détaille les dates, les travaux réalisés, les heures et les montants en CHF.</p><p>Cordialement,<br><strong>L’équipe Super-Service</strong></p>",
         attachments:[{filename:"decompte-heures-"+report.cutoff_date+"-v"+ver+".pdf",content:file.toString("base64")}]})

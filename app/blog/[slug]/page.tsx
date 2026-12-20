@@ -36,7 +36,7 @@ export default async function BlogArticle({params}:RouteProps){
  const headings=blocks.flatMap(b=>b.type==="h2"&&b.text!==post.title?[b.text]:[]);
  const publicationDate=new Intl.DateTimeFormat("fr-CH",{day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Zurich"}).format(new Date(post.publishedAt+"T12:00:00Z"));
  const url=`${SITE_URL}/blog/${post.slug}`;
- const schema={"@context":"https://schema.org","@type":"BlogPosting","@id":url+"#article",headline:post.title,description:post.seoDescription,image:absoluteUrl(post.image),datePublished:post.publishedAt,dateModified:post.updatedAt||post.publishedAt,author:{"@type":"Organization","@id":SITE_URL+"/#organization",name:"Super-Service",url:SITE_URL},publisher:{"@id":SITE_URL+"/#organization"},mainEntityOfPage:url,inLanguage:"fr-CH"};
+ const schema={"@context":"https://schema.org","@type":"BlogPosting","@id":url+"#article",headline:post.title,description:post.seoDescription,image:absoluteUrl(post.image),datePublished:post.publishedAt,dateModified:post.updatedAt||post.publishedAt,author:{"@type":"Organization","@id":SITE_URL+"/#organization",name:"SuperEquipe",url:SITE_URL},publisher:{"@id":SITE_URL+"/#organization"},mainEntityOfPage:url,inLanguage:"fr-CH"};
  const breadcrumb={"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:[
    {"@type":"ListItem",position:1,name:"Accueil",item:SITE_URL},
    {"@type":"ListItem",position:2,name:"Blog",item:SITE_URL+"/blog"},
@@ -49,7 +49,7 @@ export default async function BlogArticle({params}:RouteProps){
      <p className="eyebrow light">{post.category}</p>
      <h1>{post.title}</h1>
      <p className="blog-hero-intro">{post.excerpt}</p>
-     <div className="blog-byline"><span>Par Super-Service</span><span aria-hidden="true">•</span><time dateTime={post.publishedAt}>{publicationDate}</time>{post.updatedAt&&post.updatedAt.slice(0,10)!==post.publishedAt.slice(0,10)&&<><span aria-hidden="true">•</span><span>Mis à jour le <time dateTime={post.updatedAt}>{new Intl.DateTimeFormat("fr-CH",{day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Zurich"}).format(new Date(post.updatedAt.slice(0,10)+"T12:00:00Z"))}</time></span></>}</div>
+     <div className="blog-byline"><span>Par SuperEquipe</span><span aria-hidden="true">•</span><time dateTime={post.publishedAt}>{publicationDate}</time>{post.updatedAt&&post.updatedAt.slice(0,10)!==post.publishedAt.slice(0,10)&&<><span aria-hidden="true">•</span><span>Mis à jour le <time dateTime={post.updatedAt}>{new Intl.DateTimeFormat("fr-CH",{day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Zurich"}).format(new Date(post.updatedAt.slice(0,10)+"T12:00:00Z"))}</time></span></>}</div>
    </section>
    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}}/>
    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumb)}}/>
@@ -75,7 +75,7 @@ export default async function BlogArticle({params}:RouteProps){
        })}
        <div className="blog-service-links">
          <h2>{isCleaning?"Des services pour votre remise de logement":isTruckRental?"Préparez votre location de camion":"Services utiles pour votre déménagement"}</h2>
-         <p>{isCleaning?"Découvrez nos prestations à Lausanne et dans le canton de Vaud.":isTruckRental?"Consultez nos véhicules et demandez une réservation adaptée à votre trajet.":"Retrouvez les prestations de Super-Service adaptées à votre organisation."}</p>
+         <p>{isCleaning?"Découvrez nos prestations à Lausanne et dans le canton de Vaud.":isTruckRental?"Consultez nos véhicules et demandez une réservation adaptée à votre trajet.":"Retrouvez les prestations de SuperEquipe adaptées à votre organisation."}</p>
          <div>{isCleaning?<>
            <Link href="/services/nettoyage">Nettoyage de fin de bail →</Link>
            <Link href="/services/demenagement">Déménagement à Lausanne →</Link>
@@ -83,7 +83,7 @@ export default async function BlogArticle({params}:RouteProps){
            <Link href="/blog/checklist-demenagement-lausanne">Checklist du déménagement →</Link>
          </>:isTruckRental?<>
            <Link href="/services/location-camion">Voir les quatre camions et les tarifs →</Link>
-           <Link href="/services/demenagement">Déménagement avec Super-Service →</Link>
+           <Link href="/services/demenagement">Déménagement avec SuperEquipe →</Link>
            <Link href="/services/transport-et-livraison">Transport et livraison →</Link>
            <Link href="/blog/checklist-demenagement-lausanne">Checklist déménagement →</Link>
          </>:<>
@@ -98,11 +98,11 @@ export default async function BlogArticle({params}:RouteProps){
        </div>
        {isTruckRental?<section className="blog-official-sources" aria-labelledby="sources-title">
          <h2 id="sources-title">Sources des tarifs et vérifications</h2>
-         <p>Tarifs Super-Service mis à jour le 30 novembre 2026. Tarifs concurrents consultés le 22 novembre 2026 ; les prix, disponibilités et conditions peuvent changer.</p>
+         <p>Tarifs SuperEquipe mis à jour le 30 novembre 2026. Tarifs concurrents consultés le 22 novembre 2026 ; les prix, disponibilités et conditions peuvent changer.</p>
          <ul>
            <li><a href="https://www.aloccars.ch/vehicules-de-location/location-utilitaires/" target="_blank" rel="noopener noreferrer">Aloc-Cars – tarifs des utilitaires de location ↗</a></li>
            <li><a href="https://www.t-rent.ch/vehicule-utilitaire-lausanne/" target="_blank" rel="noopener noreferrer">T-Rent – location utilitaire Lausanne ↗</a></li>
-           <li><Link href="/services/location-camion">Super-Service – tarifs des quatre camions ↗</Link></li>
+           <li><Link href="/services/location-camion">SuperEquipe – tarifs des quatre camions ↗</Link></li>
          </ul>
        </section>:isCleaning?<section className="blog-official-sources" aria-labelledby="sources-title">
          <h2 id="sources-title">Sources et ressources utiles</h2>
@@ -125,7 +125,7 @@ export default async function BlogArticle({params}:RouteProps){
        </section>}
      </article>
    </div>
-   <section className="blog-end-cta"><div><p className="eyebrow light">Contact Super-Service</p><h2>{isCleaning?"Un nettoyage de fin de bail prévu à Lausanne ?":isTruckRental?"Vous cherchez un camion à louer à Lausanne ?":"Un déménagement prévu à Lausanne ?"}</h2><p>{isCleaning?"Précisez la surface du logement, les équipements à nettoyer et la date de l’état des lieux.":isTruckRental?"Indiquez la date, le volume et le trajet pour organiser votre location avec ou sans chauffeur.":"Expliquez-nous votre projet, les accès et la date souhaitée. Nous vous aidons à organiser la suite."}</p></div><Link href="/devis" className="button button-primary">Demander un devis gratuit</Link></section>
+   <section className="blog-end-cta"><div><p className="eyebrow light">Contact SuperEquipe</p><h2>{isCleaning?"Un nettoyage de fin de bail prévu à Lausanne ?":isTruckRental?"Vous cherchez un camion à louer à Lausanne ?":"Un déménagement prévu à Lausanne ?"}</h2><p>{isCleaning?"Précisez la surface du logement, les équipements à nettoyer et la date de l’état des lieux.":isTruckRental?"Indiquez la date, le volume et le trajet pour organiser votre location avec ou sans chauffeur.":"Expliquez-nous votre projet, les accès et la date souhaitée. Nous vous aidons à organiser la suite."}</p></div><Link href="/devis" className="button button-primary">Demander un devis gratuit</Link></section>
    <Footer/><MobileActions/>
  </main>;
 }

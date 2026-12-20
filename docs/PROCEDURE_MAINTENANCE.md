@@ -189,3 +189,18 @@ Une seule procédure de référence **par client et par dépôt** ; améliorer c
 - Journaux Vercel du nouveau déploiement : aucune erreur/fatal retournée lors de la consultation après publication. Le parcours authentifié en production et le calendrier iPhone restent à contrôler par l'utilisateur ; absence de logs ne prouve pas leur fonctionnement.
 - Retour arrière si nécessaire : ancien commit `20227848777fe9b57554aaa204fb2db72307ac23`, déploiement `dpl_7CtrjdSzBmbFsC5n9g4caMi8aeWd`. Ne restaurer aucune base pour un simple retour arrière de code.
 - Aucun changement d'abonnement. La branche de test utilise 0,25 CU et une mise en veille après 300 secondes ; consommation facturable possible. Conserver provisoirement pour les tests futurs et réévaluer son utilité avant toute suppression autorisée.
+
+## Préparation SuperEquipe sur migration-superequipe
+
+La branche part du commit de production `3d4c5f05684461b0a4a694416c7b07595fb91880`.
+Les visuels et textes déjà validés sont repris sans modification des styles de la page d'accueil.
+
+Pour les aperçus Vercel, configurer `TEST_DATABASE_URL` avec une base Neon isolée commune au calendrier, au carnet et aux heures. L'ancien nom `QUOTE_NOTES_TEST_DATABASE_URL` reste accepté comme solution de repli. Sans base de test explicite, les accès métier sont bloqués. Une connexion désignée « test » doit être vérifiée avant utilisation. Retirer les abonnements push et sessions de production de toute copie de données.
+
+Les e-mails des rendez-vous et devis utilisent exclusivement `PREVIEW_EMAIL_TO` en aperçu. Sans destinataire de test valide, l'envoi échoue. Les décomptes d'heures gardent leur blocage d'envoi existant en aperçu. Les notifications push et la synchronisation Google Calendar sont désactivées dans les aperçus. Les liens générés utilisent l'URL Vercel de l'aperçu et son indexation est désactivée.
+
+Les mutations des avis et l'accès au Studio sont bloqués en aperçu si Sanity pointe sur le projet de production `hk158c3c`, dataset `production`. Les lectures publiques restent possibles. Pour tester les modifications de contenu, préparer un dataset distinct et des droits limités à celui-ci.
+
+Ces protections précèdent les tests fonctionnels. Elles ne valident ni le bon fonctionnement sur téléphone ni la livraison des e-mails. Les domaines, expéditeurs Resend, redirections publiques et messagerie Infomaniak doivent être activés et contrôlés lors des étapes de bascule prévues.
+
+Contrôles locaux spécifiques avec `node --test tests/preview-safety.test.mjs`.

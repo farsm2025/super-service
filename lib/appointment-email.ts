@@ -1,3 +1,4 @@
+import {emailRecipient} from "./email-recipient";
 import {absoluteUrl} from "./site";
 import type {Appointment} from "./appointment-types";
 import {createCustomerConfirmationToken} from "./appointment-confirmation";
@@ -23,7 +24,7 @@ async function sendEmail(to:string,subject:string,html:string,replyTo?:string,id
   const response=await fetch("https://api.resend.com/emails",{
     method:"POST",
     headers:{"content-type":"application/json",authorization:`Bearer ${resendKey}`,...(idempotencyKey?{"Idempotency-Key":idempotencyKey}:{})},
-    body:JSON.stringify({from:emailFrom,to:[to],subject,html,...(replyTo?{reply_to:replyTo}:{})}),
+    body:JSON.stringify({from:emailFrom,to:[emailRecipient(to)],subject,html,...(replyTo?{reply_to:replyTo}:{})}),
   });
   if(!response.ok)throw new Error(`Email failed (${response.status})`);
 }

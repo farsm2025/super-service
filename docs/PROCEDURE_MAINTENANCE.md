@@ -204,3 +204,7 @@ Les mutations des avis et l'accès au Studio sont bloqués en aperçu si Sanity 
 Ces protections précèdent les tests fonctionnels. Elles ne valident ni le bon fonctionnement sur téléphone ni la livraison des e-mails. Les domaines, expéditeurs Resend, redirections publiques et messagerie Infomaniak doivent être activés et contrôlés lors des étapes de bascule prévues.
 
 Contrôles locaux spécifiques avec `node --test tests/preview-safety.test.mjs`.
+
+### Connexion par lien e-mail
+
+La branche de migration prépare une confirmation explicite sur la page ouverte depuis le mail. La lecture GET du lien affiche cette page sans consommer le jeton. Le bouton confirme par POST de même origine, crée la session et ouvre le planning par une navigation complète. L'usage du lien et la création de session sont enregistrés atomiquement. Les anciens liens e-mail suivent ce parcours. La validité de quinze minutes et l'usage unique sont conservés. Un utilisateur déjà connecté peut rouvrir son mail pour retrouver son planning.

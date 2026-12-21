@@ -18,12 +18,16 @@ export async function createMagicLink(){
 
 export async function exchangeMagicLink(token:string){
   const sql=database();
-  const rows=await sql`SELECT id,email FROM admin_magic_links WHERE token_hash=${hash(token)} AND used_at IS NULL AND expires_at>now() LIMIT 1`;
-  if(!rows[0])return null;
-  await sql`UPDATE admin_magic_links SET used_at=now() WHERE id=${rows[0].id}`;
   const sessionToken=createSecret();
-  await sql`INSERT INTO admin_sessions (email,token_hash,expires_at) VALUES (${String(rows[0].email)},${hash(sessionToken)},now()+interval '365 days')`;
-  return sessionToken;
+  const rows=await sql.query(`WITH claimed_link AS (
+    UPDATE admin_magic_links SET used_at=now()
+    WHERE token_hash=$1 AND used_at IS NULL AND expires_at>now()
+    RETURNING email
+  )
+  INSERT INTO admin_sessions (email,token_hash,expires_at)
+  SELECT email,$2,now()+interval '365 days' FROM claimed_link
+  RETURNING id`,[hash(token),hash(sessionToken)]);
+  return rows.length?sessionToken:null;
 }
 
 export async function getAdminSession(){

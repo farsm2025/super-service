@@ -105,3 +105,36 @@ test('hours preview sends only the authorized statement to the configured test m
     assert.equal(sent,authorized?1:0);
   }
 });
+
+test('preview push activation requires opt-in and reminders require both explicit targets',async()=>{
+  const env={VERCEL_ENV:'preview',VAPID_PUBLIC_KEY:'test-public',VAPID_PRIVATE_KEY:'test-private'};
+  let sends=0;
+  let parameters;
+  const push={setVapidDetails(){},async sendNotification(){sends++;}};
+  const database=()=>({async query(query,params){
+    if(query.includes('FROM appointments')){
+      assert.match(query,/a.id=\$1::uuid/);
+      assert.match(query,/s.id=\$2::uuid/);
+      parameters=params;
+      return [{appointment_id:env.PREVIEW_PUSH_APPOINTMENT_ID,subscription_id:env.PREVIEW_PUSH_SUBSCRIPTION_ID,
+        subscription:{},customer_name:'TEST',customer_address:'TEST',starts_at:'2027-01-16T10:00:00Z',reminder_kind:'day',delivery_key:'test'}];
+    }
+    return [{id:'claimed'}];
+  }});
+  const reminders=loadModule('push-notifications',env,{'web-push':{default:push},'./db':{database}});
+  await assert.rejects(()=>reminders.sendPushActivationConfirmation({}),/désactivées/);
+  await assert.rejects(()=>reminders.sendDueAppointmentReminders(),/bloqués/);
+  assert.equal(sends,0);
+  env.PREVIEW_PUSH_ENABLED='true';
+  await reminders.sendPushActivationConfirmation({});
+  assert.equal(sends,1);
+  await assert.rejects(()=>reminders.sendDueAppointmentReminders(),/bloqués/);
+  env.PREVIEW_PUSH_APPOINTMENT_ID='00000000-0000-0000-0000-000000000001';
+  await assert.rejects(()=>reminders.sendDueAppointmentReminders(),/bloqués/);
+  env.PREVIEW_PUSH_SUBSCRIPTION_ID='00000000-0000-0000-0000-000000000002';
+  assert.equal((await reminders.sendDueAppointmentReminders()).sent,1);
+  assert.deepEqual(Array.from(parameters),[env.PREVIEW_PUSH_APPOINTMENT_ID,env.PREVIEW_PUSH_SUBSCRIPTION_ID]);
+  env.VERCEL_ENV='production';
+  await reminders.sendDueAppointmentReminders();
+  assert.deepEqual(Array.from(parameters),[null,null]);
+});

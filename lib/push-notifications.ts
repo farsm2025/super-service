@@ -39,11 +39,11 @@ export async function removePushSubscription(endpoint:string){
 }
 
 export async function sendPushActivationConfirmation(subscription:PushSubscription){
-  if(process.env.VERCEL_ENV==="preview")throw new Error("Notifications push désactivées en prévisualisation.");
+  if(process.env.VERCEL_ENV==="preview"&&process.env.PREVIEW_PUSH_ENABLED!=="true")throw new Error("Notifications push désactivées en prévisualisation.");
   configureWebPush();
   await webpush.sendNotification(subscription,JSON.stringify({
-    title:"Rappels SuperEquipe activés",
-    body:"Ce téléphone recevra deux rappels : environ 24 heures avant, puis entre 1 et 2 heures avant chaque rendez-vous.",
+    title:process.env.VERCEL_ENV==="preview"?"Test de rappels SuperEquipe activé":"Rappels SuperEquipe activés",
+    body:process.env.VERCEL_ENV==="preview"?"Ce téléphone est inscrit au test de notification SuperEquipe.":"Ce téléphone recevra deux rappels : environ 24 heures avant, puis entre 1 et 2 heures avant chaque rendez-vous.",
     url:"/gestion",
     tag:"super-service-push-activation",
   }),{TTL:60*10,urgency:"high"});
@@ -55,7 +55,13 @@ function reminderBody(row:DueReminder){
 }
 
 export async function sendDueAppointmentReminders(){
-  if(process.env.VERCEL_ENV==="preview")throw new Error("Notifications push désactivées en prévisualisation.");
+  const preview=process.env.VERCEL_ENV==="preview";
+  const appointmentId=preview?process.env.PREVIEW_PUSH_APPOINTMENT_ID:null;
+  const subscriptionId=preview?process.env.PREVIEW_PUSH_SUBSCRIPTION_ID:null;
+  const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if(preview&&(process.env.PREVIEW_PUSH_ENABLED!=="true"||!uuid.test(appointmentId||"")||!uuid.test(subscriptionId||""))){
+    throw new Error("Rappels de test bloqués : rendez-vous et téléphone doivent être explicitement sélectionnés.");
+  }
   configureWebPush();
   const sql=database();
   // One hourly query handles both reminders. The 24h key remains the appointment
@@ -83,9 +89,11 @@ export async function sendDueAppointmentReminders(){
       AND a.starts_at > now() + interval '1 hour'
       AND a.starts_at <= now() + interval '24 hours'
       AND d.id IS NULL
+      AND ($1::uuid IS NULL OR a.id=$1::uuid)
+      AND ($2::uuid IS NULL OR s.id=$2::uuid)
     ORDER BY a.starts_at
     LIMIT 100
-  `,[]) as DueReminder[];
+  `,[appointmentId,subscriptionId]) as DueReminder[];
   let sent=0;
   let failed=0;
   for(const row of rows){

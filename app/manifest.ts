@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "SuperEquipe Rendez-vous",
-    short_name: "SuperEquipe",
+    name: process.env.VERCEL_ENV==="preview"?"Super Équipe – Test rappels":"SuperEquipe Rendez-vous",
+    short_name: process.env.VERCEL_ENV==="preview"?"SuperEquipe Test":"SuperEquipe",
     description: "Gestion des rendez-vous SuperEquipe",
     start_url: "/gestion",
     display: "standalone",

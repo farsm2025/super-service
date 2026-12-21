@@ -19,8 +19,9 @@ export const metadata: Metadata = {
   icons: {
     icon: [{ url: "/superequipe-icon.png", type: "image/png", sizes: "192x192" }],
     shortcut: "/superequipe-icon.png",
+    apple: [{url:"/superequipe-icon.png",sizes:"192x192",type:"image/png"}],
   },
-  appleWebApp: {capable:true,title:"SuperEquipe"},
+  appleWebApp: {capable:true,title:process.env.VERCEL_ENV==="preview"?"SuperEquipe Test":"SuperEquipe"},
   robots: {
     index: SITE_LAUNCHED,
     follow: SITE_LAUNCHED,

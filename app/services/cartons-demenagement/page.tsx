@@ -5,12 +5,12 @@ import {PageShell} from "../../ui/page-shell";
 
 export const metadata:Metadata={
   title:"Cartons de déménagement à Lausanne",
-  description:"Deux formats de cartons de déménagement seront prochainement disponibles chez Super-Service à Lausanne. Découvrez les dimensions et les prix indicatifs.",
+  description:"Deux formats de cartons de déménagement seront prochainement disponibles chez SuperEquipe à Lausanne. Découvrez les dimensions et les prix indicatifs.",
   alternates:{canonical:"/services/cartons-demenagement"},
   openGraph:{
     title:"Cartons de déménagement à Lausanne",
     description:"Deux formats de cartons bientôt disponibles pour préparer votre déménagement.",
-    images:[{url:"/images/demenagement/equipe-demenagement-lausanne.webp",width:1600,height:1200,alt:"Préparation d'un déménagement avec Super-Service à Lausanne"}]
+    images:[{url:"/images/demenagement/equipe-demenagement-lausanne.webp",width:1600,height:1200,alt:"Préparation d'un déménagement avec SuperEquipe à Lausanne"}]
   }
 };
 
@@ -24,7 +24,7 @@ export default function CartonsDemenagementPage(){
     eyebrow="Préparez votre déménagement"
     breadcrumbLabel="Cartons de déménagement"
     title="Cartons de déménagement à Lausanne"
-    intro="Deux formats seront prochainement disponibles chez Super-Service pour vous aider à préparer votre déménagement simplement."
+    intro="Deux formats seront prochainement disponibles chez SuperEquipe pour vous aider à préparer votre déménagement simplement."
   >
     <section className="cartons-intro-photo" aria-label="Cartons de déménagement bientôt disponibles">
       <Image src="/images/demenagement/equipe-demenagement-lausanne.webp" alt="Préparation d'un déménagement avec cartons à Lausanne" fill priority sizes="(max-width:680px) 100vw,86vw"/>

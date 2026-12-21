@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     "Entreprise de nettoyage à Lausanne et dans le canton de Vaud. Fin de bail, bureaux, commerces, vitres et fin de chantier. Demandez un devis gratuit.",
   alternates: { canonical: "/services/nettoyage" },
   openGraph: {
-    title: "Entreprise de nettoyage à Lausanne | Super-Service",
+    title: "Entreprise de nettoyage à Lausanne | SuperEquipe",
     description:
       "Nettoyage de fin de bail, bureaux, commerces, vitres et fin de chantier à Lausanne et dans le canton de Vaud.",
     url: "/services/nettoyage",
@@ -35,7 +35,7 @@ const photos: ServicePhoto[] = [
   },
   {
     src: "/images/nettoyage/agent-nettoyage-super-service-vaud.webp",
-    alt: "Agent de nettoyage Super-Service équipé dans le canton de Vaud",
+    alt: "Agent de nettoyage SuperEquipe équipé dans le canton de Vaud",
     caption: "Une équipe équipée pour chaque intervention",
     position: "center 46%",
   },
@@ -47,7 +47,7 @@ export default function Page() {
       eyebrow="Service principal"
       breadcrumbLabel="Nettoyage"
       title="Entreprise de nettoyage à Lausanne et dans le canton de Vaud"
-      intro="Super-Service propose des prestations de nettoyage pour les particuliers, les entreprises et les régies à Lausanne et dans le canton de Vaud. Fin de bail, bureaux, commerces ou fin de chantier : nous adaptons notre intervention à vos besoins. Demandez votre devis gratuit."
+      intro="SuperEquipe propose des prestations de nettoyage pour les particuliers, les entreprises et les régies à Lausanne et dans le canton de Vaud. Fin de bail, bureaux, commerces ou fin de chantier : nous adaptons notre intervention à vos besoins. Demandez votre devis gratuit."
     >
       <section className="content-section">
         <div className="content-lead">
@@ -98,7 +98,7 @@ export default function Page() {
         <div className="content-lead">
           <h2 id="avis-super-service-nettoyage-title">Découvrez les retours de nos clients</h2>
           <p>
-            Pour mieux connaître notre équipe avant de nous confier votre nettoyage, consultez les <Link className="contextual-link" href="/avis">avis clients de Super-Service</Link> et découvrez leurs retours sur nos prestations et notre accompagnement.
+            Pour mieux connaître notre équipe avant de nous confier votre nettoyage, consultez les <Link className="contextual-link" href="/avis">avis clients de SuperEquipe</Link> et découvrez leurs retours sur nos prestations et notre accompagnement.
           </p>
         </div>
       </section>

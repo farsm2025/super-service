@@ -23,7 +23,7 @@ export function generateHoursPdf(args:{name:string;cutoffDate:string;version:num
   const tx=(x:number,yy:number,text:string,size=10,bold=false)=>commands.push("BT /"+(bold?"F2":"F1")+" "+size+" Tf 1 0 0 1 "+x+" "+yy+" Tm "+encode(text)+" Tj ET");
   const line=(yy:number)=>commands.push("0.82 G 0.55 w 44 "+yy+" m 550 "+yy+" l S 0 G");
   function page(){if(commands.length)pages.push(commands.join("\n"));commands=[];y=785;
-    tx(44,y,"SUPER-SERVICE",18,true);y-=26;tx(44,y,args.globalGroups?"Rapport global des heures non clôturées":"Décompte des heures et des prestations",13,true);y-=25;
+    tx(44,y,"SUPEREQUIPE",18,true);y-=26;tx(44,y,args.globalGroups?"Rapport global des heures non clôturées":"Décompte des heures et des prestations",13,true);y-=25;
     tx(44,y,args.globalGroups?"Tous les employés — état sans clôture":"Nom : "+args.name,12,true);y-=19;
     tx(44,y,args.globalGroups?"État au : "+dateFr(args.generatedDate):"Décompte arrêté au : "+dateFr(args.cutoffDate)+"  |  Version : "+args.version,9);y-=25;
     line(y+9);tx(44,y,"Date",9,true);tx(122,y,"Travail effectué",9,true);tx(450,y,"Heures",9,true);tx(505,y,"CHF",9,true);y-=11;line(y);y-=20;

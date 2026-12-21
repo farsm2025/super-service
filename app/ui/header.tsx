@@ -9,7 +9,7 @@ export function Header({reviewCount=testimonials.length}:{reviewCount?:number}){
   const[open,setOpen]=useState(false);
   const closeMenu=()=>setOpen(false);
   return <header className="header">
-    <Link href="/" className="brand" aria-label="Super-Service, accueil"><Image src="/logo-super-service.jpg" alt="Super-Service – déménagement et multiservices" width={1320} height={668} priority sizes="(max-width:680px) 210px,290px"/></Link>
+    <Link href="/" className="brand" aria-label="SuperEquipe, accueil"><Image src="/images/superequipe/logo-site-1320.webp" alt="SuperEquipe – déménagement et multiservices" width={1320} height={668} priority sizes="(max-width:680px) 210px,290px"/></Link>
     <button className="menu-button" onClick={()=>setOpen(!open)} aria-expanded={open} aria-label={open?"Fermer le menu":"Ouvrir le menu"}><span/><span/><span/></button>
     <nav className={open?"nav open":"nav"} aria-label="Navigation principale">
       <Link href="/#services" onClick={closeMenu}>Services</Link>

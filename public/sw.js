@@ -24,9 +24,9 @@ self.addEventListener("fetch",event=>{
 self.addEventListener("push",event=>{
   let data={};
   try{data=event.data?event.data.json():{}}catch{data={}}
-  event.waitUntil(self.registration.showNotification(data.title||"Rappel Super-Service",{
+  event.waitUntil(self.registration.showNotification(data.title||"Rappel SuperEquipe",{
     body:data.body||"Un rendez-vous approche.",
-    icon:"/logo-super-service.jpg",
+    icon:"/superequipe-icon.png",
     tag:data.tag||"super-service-reminder",
     renotify:true,
     data:{url:data.url||"/gestion"},

@@ -2,5 +2,35 @@ import {redirect} from "next/navigation";
 import Link from "next/link";
 import {getAdminSession} from "@/lib/admin-auth";
 import {LoginForm} from "./login-form";
+import {ConfirmLoginForm} from "./confirm-login-form";
+
 export const dynamic="force-dynamic";
-export default async function LoginPage({searchParams}:{searchParams:Promise<{erreur?:string;demande?:string}>}){const{erreur,demande}=await searchParams;const appointmentId=/^[0-9a-f-]{36}$/i.test(demande||"")?demande:undefined;if(await getAdminSession())redirect(`/gestion${appointmentId?`?demande=${appointmentId}`:""}`);return <main className="login-page"><section className="login-card"><div className="login-logo">SUPER-SERVICE</div><p className="eyebrow">Espace sécurisé</p><h1>Ouvrir le planning</h1><p>La connexion se fait avec un lien sécurisé envoyé par e-mail. Aucun mot de passe n’est nécessaire.</p><div className="login-destination"><span>Le lien sera envoyé à</span><strong>info@super-service.ch</strong></div><ol className="login-steps"><li><span>1</span><p>Appuyez sur le bouton ci-dessous.</p></li><li><span>2</span><p>Ouvrez la boîte e-mail <strong>info@super-service.ch</strong>.</p></li><li><span>3</span><p>Ouvrez l’e-mail « Connexion à l’application Super-Service », puis appuyez sur <strong>Ouvrir mon planning</strong>.</p></li></ol>{erreur==="lien"&&<p className="login-expired" role="alert"><strong>Ce lien n’est plus valable.</strong><span>Demandez-en un nouveau ci-dessous. Chaque lien fonctionne pendant 15 minutes et une seule fois.</span></p>}<LoginForm appointmentId={appointmentId}/><Link href="/">Retour au site</Link></section></main>}
+export const metadata={robots:{index:false,follow:false},referrer:"origin" as const};
+
+export default async function LoginPage({searchParams}:{searchParams:Promise<{erreur?:string;demande?:string;token?:string}>}){
+  const {erreur,demande,token}=await searchParams;
+  const appointmentId=/^[0-9a-f-]{36}$/i.test(demande||"")?demande:undefined;
+  if(await getAdminSession())redirect(`/gestion${appointmentId?`?demande=${appointmentId}`:""}`);
+  const validToken=typeof token==="string"&&/^[A-Za-z0-9_-]{1,256}$/.test(token)?token:undefined;
+  const email=process.env.VERCEL_ENV==="preview"
+    ?process.env.PREVIEW_EMAIL_TO||"votre adresse de test"
+    :process.env.ADMIN_EMAIL||process.env.EMAIL_TO||"info@superequipe.ch";
+  return <main className="login-page"><section className="login-card">
+    <div className="login-logo">SUPEREQUIPE</div><p className="eyebrow">Espace sécurisé</p>
+    <h1>Ouvrir le planning</h1>
+    {validToken?<>
+      <p>Confirmez l’ouverture du planning sur cet appareil.</p>
+      <ConfirmLoginForm token={validToken} appointmentId={appointmentId}/>
+    </>:<>
+      <p>La connexion se fait avec un lien sécurisé envoyé par e-mail. Aucun mot de passe n’est nécessaire.</p>
+      <div className="login-destination"><span>Le lien sera envoyé à</span><strong>{email}</strong></div>
+      <ol className="login-steps">
+        <li><span>1</span><p>Appuyez sur le bouton ci-dessous.</p></li>
+        <li><span>2</span><p>Ouvrez la boîte e-mail <strong>{email}</strong>.</p></li>
+        <li><span>3</span><p>Ouvrez l’e-mail « Connexion à l’application SuperEquipe », puis confirmez l’ouverture du planning sur la page affichée.</p></li>
+      </ol>
+      <LoginForm appointmentId={appointmentId} email={email} invalidLink={erreur==="lien"||Boolean(token)}/>
+    </>}
+    <Link href="/">Retour au site</Link>
+  </section></main>;
+}

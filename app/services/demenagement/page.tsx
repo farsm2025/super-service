@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     "Déménagement de particuliers et entreprises à Lausanne et dans le canton de Vaud : emballage, transport, démontage et remontage de meubles.",
   alternates: { canonical: "/services/demenagement" },
   openGraph: {
-    title: "Entreprise de déménagement à Lausanne | Super-Service",
+    title: "Entreprise de déménagement à Lausanne | SuperEquipe",
     description:
       "Déménagement privé et professionnel à Lausanne et dans le canton de Vaud avec protection et transport soignés.",
     url: "/services/demenagement",
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
         url: "/images/demenagement/equipe-demenagement-lausanne.webp",
         width: 1600,
         height: 1200,
-        alt: "Équipe de déménagement Super-Service à Lausanne",
+        alt: "Équipe de déménagement SuperEquipe à Lausanne",
       },
     ],
   },
@@ -56,7 +56,7 @@ export default function Page() {
               <div className="moving-photo">
                 <Image
                   src="/images/demenagement/equipe-demenagement-lausanne.webp"
-                  alt="Déménageur Super-Service transportant un carton à Lausanne"
+                  alt="Déménageur SuperEquipe transportant un carton à Lausanne"
                   fill
                   sizes="(max-width: 680px) 100vw, 50vw"
                 />

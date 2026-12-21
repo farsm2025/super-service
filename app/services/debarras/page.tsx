@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     "Débarras d’appartements, maisons et caves, enlèvement de meubles et d’électroménager encombrants, tri et évacuation à Lausanne et dans le canton de Vaud.",
   alternates: { canonical: "/services/debarras" },
   openGraph: {
-    title: "Service de débarras à Lausanne | Super-Service",
+    title: "Service de débarras à Lausanne | SuperEquipe",
     description:
       "Tri, chargement, transport et évacuation des encombrants à Lausanne et dans le canton de Vaud.",
     url: "/services/debarras",

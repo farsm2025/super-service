@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     "Transport de meubles et d’objets, livraison à domicile, camion avec chauffeur et manutention à Lausanne et dans le canton de Vaud.",
   alternates: { canonical: "/services/transport-et-livraison" },
   openGraph: {
-    title: "Transport et livraison à Lausanne | Super-Service",
+    title: "Transport et livraison à Lausanne | SuperEquipe",
     description:
       "Transport, livraison et manutention à Lausanne et dans le canton de Vaud avec une équipe et un véhicule adaptés.",
     url: "/services/transport-et-livraison",
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
         url: "/images/transport-debarras/transport-livraison-lausanne.webp",
         width: 941,
         height: 1671,
-        alt: "Professionnel Super-Service assurant un transport à Lausanne",
+        alt: "Professionnel SuperEquipe assurant un transport à Lausanne",
       },
     ],
   },
@@ -28,13 +28,13 @@ export const metadata: Metadata = {
 const photos: ServicePhoto[] = [
   {
     src: "/images/transport-debarras/transport-livraison-lausanne.webp",
-    alt: "Professionnel Super-Service transportant des colis à Lausanne",
+    alt: "Professionnel SuperEquipe transportant des colis à Lausanne",
     caption: "Transport et livraison à Lausanne",
     position: "center 42%",
   },
   {
     src: "/images/transport-debarras/debarras-lausanne-canton-vaud.webp",
-    alt: "Chauffeur Super-Service dans son véhicule dans le canton de Vaud",
+    alt: "Chauffeur SuperEquipe dans son véhicule dans le canton de Vaud",
     caption: "Un chauffeur et un véhicule adaptés à votre demande",
     position: "center 35%",
   },

@@ -50,6 +50,25 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
+    if (process.env.SUPEREQUIPE_CANONICAL === "true" && process.env.SUPEREQUIPE_REDIRECTS === "true") {
+      const origin = "https://superequipe.ch";
+      const publicPages = ["/", "/services", "/services/:slug", "/blog", "/blog/:slug", "/avis",
+        "/devis", "/rendez-vous", "/mentions-legales", "/confidentialite", "/sitemap.xml"];
+      const oldHosts = ["super-service.ch", "www.super-service.ch", ...legacyHosts];
+      return oldHosts.flatMap(host => {
+        const routes = publicPages.map(source => ({source, destination: origin + source}));
+        if (legacyHosts.includes(host)) {
+          routes.push(
+            {source: "/services-de-demenagement", destination: origin + "/services/demenagement"},
+            {source: "/contact", destination: origin + "/devis"},
+            {source: "/353-2", destination: origin + "/"},
+          );
+        }
+        return routes.map(route => ({
+          ...route, has: [{type: "host" as const, value: host.replaceAll(".", "\\.")}], statusCode: 301 as const,
+        }));
+      });
+    }
     if (process.env.ENABLE_LEGACY_REDIRECTS !== "true") return [];
 
     return legacyHosts.flatMap((host) =>

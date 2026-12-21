@@ -1,3 +1,4 @@
+import {companyText} from "./company-text";
 import {articleMarkdown} from "./blog-content";
 import {nettoyageArticleMarkdown} from "./blog-content-nettoyage";
 import {locationCamionArticleMarkdown} from "./blog-content-location-camion";
@@ -25,7 +26,7 @@ export const originalBlogPost:BlogPost={
  updatedAt:"2026-11-27",
  category:"Conseils déménagement",
  image:"/images/demenagement/equipe-demenagement-lausanne.webp",
- imageAlt:"Équipe de déménagement Super-Service transportant des cartons à Lausanne",
+ imageAlt:"Équipe de déménagement SuperEquipe transportant des cartons à Lausanne",
  seoTitle:"Checklist déménagement Lausanne : les étapes sans stress",
  seoDescription:"Checklist déménagement à Lausanne : dates, cartons, stationnement, démarches administratives, nettoyage de fin de bail et conseils pour maîtriser le budget.",
  body:articleMarkdown,
@@ -39,7 +40,7 @@ export const nettoyageBlogPost:BlogPost={
  updatedAt:"2026-11-27",
  category:"Conseils nettoyage",
  image:"/images/nettoyage/agent-nettoyage-super-service-vaud.webp",
- imageAlt:"Agent de nettoyage Super-Service intervenant dans le canton de Vaud",
+ imageAlt:"Agent de nettoyage SuperEquipe intervenant dans le canton de Vaud",
  seoTitle:"Nettoyage fin de bail Lausanne : checklist état des lieux",
  seoDescription:"Comment nettoyer un appartement avant l’état des lieux à Lausanne ? Guide en 6 étapes, checklist pièce par pièce, contrôles des régies et conseils pratiques.",
  body:nettoyageArticleMarkdown,
@@ -53,7 +54,7 @@ export const locationCamionBlogPost:BlogPost={
  updatedAt:"2026-11-30",
  category:"Conseils location de camion",
  image:"/images/location-camion/citroen-jumper-exterieur.webp",
- imageAlt:"Citroën Jumper de 20 m³ avec hayon proposé à la location par Super-Service à Lausanne",
+ imageAlt:"Citroën Jumper de 20 m³ avec hayon proposé à la location par SuperEquipe à Lausanne",
  seoTitle:"Location camion Lausanne : prix 2026 et checklists",
  seoDescription:"Location camion à Lausanne : comparez les prix 2026, les km inclus et les volumes 17 à 20 m³. Checklists pratiques pour réserver et restituer.",
  body:locationCamionArticleMarkdown,
@@ -74,16 +75,16 @@ export async function getBlogPosts():Promise<BlogPost[]>{
    if(!item.slug||!item.title||!item.body)continue;
    const existing=merged.get(item.slug);
    merged.set(item.slug,{
-     slug:item.slug,title:item.title,
+     slug:item.slug,title:companyText(item.title),
      publishedAt:item.publishedAt,
      updatedAt:item.updatedAt||item.publishedAt,
-     excerpt:item.excerpt||item.title,
+     excerpt:companyText(item.excerpt||item.title),
      category:item.category||"Conseils",
-     seoTitle:item.seoTitle||item.title,
-     seoDescription:item.seoDescription||item.excerpt||item.title,
+     seoTitle:companyText(item.seoTitle||item.title),
+     seoDescription:companyText(item.seoDescription||item.excerpt||item.title),
      image:item.image||existing?.image||originalBlogPost.image,
-     imageAlt:item.imageAlt||item.title,
-     body:item.body,
+     imageAlt:companyText(item.imageAlt||item.title),
+     body:companyText(item.body),
    });
  }
  return [...merged.values()].sort((a,b)=>b.publishedAt.localeCompare(a.publishedAt));

@@ -2,9 +2,9 @@ import {NextResponse} from "next/server";
 
 export function GET(){
   return NextResponse.json({
-    name:"Super-Service Studio",
+    name:"SuperEquipe Studio",
     short_name:"SS Studio",
-    description:"Gestion des photos et du contenu du site Super-Service.",
+    description:"Gestion des photos et du contenu du site SuperEquipe.",
     start_url:"/studio",
     scope:"/studio",
     display:"standalone",

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     "Bricolage, petites interventions électriques, fixations murales, jardinage et taille de haies à Lausanne et dans le canton de Vaud.",
   alternates: { canonical: "/services/petits-travaux-jardinage" },
   openGraph: {
-    title: "Petits travaux et jardinage à Lausanne | Super-Service",
+    title: "Petits travaux et jardinage à Lausanne | SuperEquipe",
     description:
       "Une équipe polyvalente pour le bricolage, les fixations et l’entretien extérieur à Lausanne et dans le canton de Vaud.",
     url: "/services/petits-travaux-jardinage",

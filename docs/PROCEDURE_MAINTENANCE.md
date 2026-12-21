@@ -197,7 +197,7 @@ Les visuels et textes déjà validés sont repris sans modification des styles d
 
 Pour les aperçus Vercel, configurer `TEST_DATABASE_URL` avec une base Neon isolée commune au calendrier, au carnet et aux heures. L'ancien nom `QUOTE_NOTES_TEST_DATABASE_URL` reste accepté comme solution de repli. Sans base de test explicite, les accès métier sont bloqués. Une connexion désignée « test » doit être vérifiée avant utilisation. Retirer les abonnements push et sessions de production de toute copie de données.
 
-Les e-mails des rendez-vous et devis utilisent exclusivement `PREVIEW_EMAIL_TO` en aperçu. Sans destinataire de test valide, l'envoi échoue. Les décomptes d'heures gardent leur blocage d'envoi existant en aperçu. Les notifications push et la synchronisation Google Calendar sont désactivées dans les aperçus. Les liens générés utilisent l'URL Vercel de l'aperçu et son indexation est désactivée.
+Les e-mails des rendez-vous et devis utilisent exclusivement `PREVIEW_EMAIL_TO` en aperçu. Sans destinataire de test valide, l'envoi échoue. Les décomptes d'heures restent bloqués en aperçu par défaut. Pour un essai validé, PREVIEW_HOURS_REPORT_ID autorise uniquement le décompte désigné et son destinataire est remplacé par PREVIEW_EMAIL_TO. Les notifications push et la synchronisation Google Calendar sont désactivées dans les aperçus. Les liens générés utilisent l'URL Vercel de l'aperçu et son indexation est désactivée.
 
 Les mutations des avis et l'accès au Studio sont bloqués en aperçu si Sanity pointe sur le projet de production `hk158c3c`, dataset `production`. Les lectures publiques restent possibles. Pour tester les modifications de contenu, préparer un dataset distinct et des droits limités à celui-ci.
 

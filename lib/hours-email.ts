@@ -22,7 +22,7 @@ export async function sendHoursReport(reportId:string):Promise<{status:string;me
     await sql.query("UPDATE work_statements SET email_status='skipped',email_to='',email_error='Adresse e-mail absente ou invalide' WHERE id=$1",[reportId]);
     return {status:"skipped",message:"Décompte clôturé. Renseignez une adresse e-mail valide pour l'envoyer."};
   }
-  if(process.env.VERCEL_ENV==="preview"){
+  if(process.env.VERCEL_ENV==="preview"&&process.env.PREVIEW_HOURS_REPORT_ID!==reportId){
     await sql.query("UPDATE work_statements SET email_status='skipped',email_to=$2,email_error='Envoi désactivé sur les prévisualisations' WHERE id=$1",[reportId,destination]);
     return {status:"skipped",message:"Prévisualisation : e-mail non envoyé."};
   }

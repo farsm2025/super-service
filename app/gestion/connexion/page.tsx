@@ -5,7 +5,7 @@ import {LoginForm} from "./login-form";
 import {ConfirmLoginForm} from "./confirm-login-form";
 
 export const dynamic="force-dynamic";
-export const metadata={robots:{index:false,follow:false},referrer:"no-referrer" as const};
+export const metadata={robots:{index:false,follow:false},referrer:"origin" as const};
 
 export default async function LoginPage({searchParams}:{searchParams:Promise<{erreur?:string;demande?:string;token?:string}>}){
   const {erreur,demande,token}=await searchParams;

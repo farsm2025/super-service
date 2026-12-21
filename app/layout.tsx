@@ -17,8 +17,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: [{ url: "/superequipe-icon.png", type: "image/png", sizes: "192x192" }],
-    shortcut: "/superequipe-icon.png",
+    icon: [{ url: "/superequipe-favicon.png", type: "image/png", sizes: "96x96" }],
+    shortcut: "/superequipe-favicon.png",
     apple: [{url:"/superequipe-icon.png",sizes:"192x192",type:"image/png"}],
   },
   appleWebApp: {capable:true,title:process.env.VERCEL_ENV==="preview"?"SuperEquipe Test":"SuperEquipe"},

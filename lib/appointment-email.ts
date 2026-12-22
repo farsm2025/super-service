@@ -4,6 +4,7 @@ import type {Appointment} from "./appointment-types";
 import {createCustomerConfirmationToken} from "./appointment-confirmation";
 import {rentalPeriodLabel} from "./truck-rental";
 import {zurichDateTimeToIso} from "./validation";
+import {magicLinkPath} from "./admin-login-link";
 
 const resendKey=process.env.RESEND_API_KEY;
 const emailFrom=process.env.EMAIL_FROM||"SuperEquipe <info@superequipe.ch>";
@@ -91,8 +92,7 @@ export async function sendCustomerAcceptedEmail(appointment:Appointment){
 }
 
 export async function sendMagicLinkEmail(token:string,origin?:string,appointmentId?:string){
-  const destination=appointmentId?`&demande=${encodeURIComponent(appointmentId)}`:"";
-  const link=absoluteUrl(`/api/gestion/auth/verify?token=${encodeURIComponent(token)}${destination}`,origin);
+  const link=absoluteUrl(magicLinkPath(token,appointmentId),origin);
   await sendEmail(adminEmail,"Connexion à l’application SuperEquipe",`
     <h1>Ouvrez votre planning SuperEquipe</h1>
     <p>Vous avez demandé un lien de connexion à l’application de gestion des rendez-vous.</p>

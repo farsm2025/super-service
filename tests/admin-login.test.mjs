@@ -61,6 +61,23 @@ function route({loggedIn=false,valid=true}={}){
   });
   return {...handlers,exchanges:()=>exchanges};
 }
+test('new email link carries its code and appointment in the fragment, outside the HTTP URL',()=>{
+  const h=load('../lib/admin-login-link.ts',{});
+  const id='00000000-0000-0000-0000-000000000001';
+  const url=new URL(h.magicLinkPath('test_code-123',id),'https://preview.vercel.app');
+  assert.equal(url.pathname,'/gestion/connexion');
+  assert.equal(url.search,'');
+  const parsed=h.parseMagicLinkFragment(url.hash);
+  assert.equal(parsed.token,'test_code-123');
+  assert.equal(parsed.appointmentId,id);
+});
+test('fragment parser rejects missing or malformed codes and ignores invalid appointment IDs',()=>{
+  const h=load('../lib/admin-login-link.ts',{});
+  for(const fragment of ['', '#token=old', '#connexion=', '#connexion=%3Cscript%3E', '#connexion='+ 'a'.repeat(257)]){
+    assert.equal(h.parseMagicLinkFragment(fragment),null);
+  }
+  assert.equal(h.parseMagicLinkFragment('#connexion=valid&demande=invalid').appointmentId,undefined);
+});
 const origin='https://preview.vercel.app';
 function submit(from=origin,token='test-token'){
   return new Request(origin+'/api/gestion/auth/verify',{

@@ -16,4 +16,5 @@ export type QuoteNote={
   service:string;description:string;status:QuoteStatus;source:QuoteSource;
   internalEmailStatus:QuoteEmailStatus;customerEmailStatus:QuoteEmailStatus;
   appointmentId:string|null;reminderAt:string|null;createdAt:string;updatedAt:string;photos:QuotePhoto[];
+  rentalStartsAt:string|null;rentalEndsAt:string|null;
 };

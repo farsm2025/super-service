@@ -5,11 +5,35 @@ import test from 'node:test';
 import * as crypto from 'node:crypto';
 import ts from 'typescript';
 
+test('session recheck uses only the existing session cookie and returns no identity data',async()=>{
+  for(const authenticated of [false,true]){
+    let checks=0;
+    const route=load('../app/api/gestion/auth/session/route.ts',{
+      'next/server':{NextResponse:{json:(body,options)=>Response.json(body,options)}},
+      '@/lib/admin-auth':{getAdminSession:async()=>{checks++;return authenticated?{id:'session',email:'private@example.com'}:null}},
+    });
+    const response=await route.GET();
+    assert.equal(checks,1);
+    assert.equal(response.status,authenticated?200:401);
+    assert.match(response.headers.get('cache-control'),/private, no-store/);
+    assert.deepEqual(await response.json(),{authenticated});
+  }
+});
+
+test('session verification failure is reported as unavailable',async()=>{
+  const route=load('../app/api/gestion/auth/session/route.ts',{
+    'next/server':{NextResponse:{json:(body,options)=>Response.json(body,options)}},
+    '@/lib/admin-auth':{getAdminSession:async()=>{throw new Error('database unavailable')}},
+  });
+  const response=await route.GET();
+  assert.equal(response.status,503);
+});
+
 function load(path,dependencies){
   const source=readFileSync(new URL(path,import.meta.url),'utf8');
   const {outputText}=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS}});
   const exports={};
-  vm.runInNewContext(outputText,{exports,URL,URLSearchParams,process:{env:{}},require(name){
+  vm.runInNewContext(outputText,{exports,URL,URLSearchParams,console:{error(){},info(){}},process:{env:{}},require(name){
     assert.ok(name in dependencies,`Unexpected dependency ${name}`);
     return dependencies[name];
   }});
@@ -37,6 +61,23 @@ function route({loggedIn=false,valid=true}={}){
   });
   return {...handlers,exchanges:()=>exchanges};
 }
+test('new email link carries its code and appointment in the fragment, outside the HTTP URL',()=>{
+  const h=load('../lib/admin-login-link.ts',{});
+  const id='00000000-0000-0000-0000-000000000001';
+  const url=new URL(h.magicLinkPath('test_code-123',id),'https://preview.vercel.app');
+  assert.equal(url.pathname,'/gestion/connexion');
+  assert.equal(url.search,'');
+  const parsed=h.parseMagicLinkFragment(url.hash);
+  assert.equal(parsed.token,'test_code-123');
+  assert.equal(parsed.appointmentId,id);
+});
+test('fragment parser rejects missing or malformed codes and ignores invalid appointment IDs',()=>{
+  const h=load('../lib/admin-login-link.ts',{});
+  for(const fragment of ['', '#token=old', '#connexion=', '#connexion=%3Cscript%3E', '#connexion='+ 'a'.repeat(257)]){
+    assert.equal(h.parseMagicLinkFragment(fragment),null);
+  }
+  assert.equal(h.parseMagicLinkFragment('#connexion=valid&demande=invalid').appointmentId,undefined);
+});
 const origin='https://preview.vercel.app';
 function submit(from=origin,token='test-token'){
   return new Request(origin+'/api/gestion/auth/verify',{

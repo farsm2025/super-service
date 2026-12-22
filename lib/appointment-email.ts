@@ -2,7 +2,9 @@ import {emailRecipient} from "./email-recipient";
 import {absoluteUrl} from "./site";
 import type {Appointment} from "./appointment-types";
 import {createCustomerConfirmationToken} from "./appointment-confirmation";
+import {rentalPeriodLabel} from "./truck-rental";
 import {zurichDateTimeToIso} from "./validation";
+import {magicLinkPath} from "./admin-login-link";
 
 const resendKey=process.env.RESEND_API_KEY;
 const emailFrom=process.env.EMAIL_FROM||"SuperEquipe <info@superequipe.ch>";
@@ -13,6 +15,10 @@ function lines(value:string){return escapeHtml(value).replace(/\r?\n/g,"<br>")}
 function formatDate(value:string|null){
   if(!value)return "À définir";
   return new Intl.DateTimeFormat("fr-CH",{dateStyle:"full",timeStyle:"short",timeZone:"Europe/Zurich"}).format(new Date(value));
+}
+function rentalDetails(appointment:Appointment){
+  const label=rentalPeriodLabel(appointment.rentalStartsAt,appointment.rentalEndsAt);
+  return label?`<p><strong>Période de location :</strong> ${escapeHtml(label)} (heure suisse)</p>`:"";
 }
 function formatAvailability(date:string,time:string|null){
   if(!date||!time)return "Date à vérifier";
@@ -47,6 +53,7 @@ export async function sendNewRequestEmail(appointment:Appointment){
 export async function sendManualAppointmentConfirmationEmail(appointment:Appointment){
   await sendEmail(appointment.customerEmail,"Confirmation de votre rendez-vous",`
     <h1>Votre rendez-vous est confirmé</h1>
+    ${rentalDetails(appointment)}
     <p><strong>Date et heure :</strong> ${formatDate(appointment.startsAt)}<br>
     <strong>Lieu :</strong> ${escapeHtml(appointment.customerAddress)}<br>
     <strong>Type :</strong> ${escapeHtml(appointment.requestType)}<br>
@@ -65,6 +72,7 @@ export async function sendAppointmentStatusEmail(appointment:Appointment,kind:"c
   const confirmationLink=kind==="modified"?absoluteUrl(`/rendez-vous/confirmer?token=${encodeURIComponent(createCustomerConfirmationToken(appointment))}`):null;
   await sendEmail(appointment.customerEmail,titles[kind],`
     <h1>${titles[kind]}</h1>
+    ${rentalDetails(appointment)}
     <p>Bonjour ${escapeHtml(appointment.customerName)},</p>
     <p>${messages[kind]}</p>
     ${kind==="confirmed"||kind==="modified"?`<p><strong>Date et heure :</strong> ${formatDate(appointment.startsAt)}<br><strong>Adresse :</strong> ${escapeHtml(appointment.customerAddress)}<br><strong>Motif :</strong> ${lines(appointment.reason)}</p>`:""}
@@ -84,8 +92,7 @@ export async function sendCustomerAcceptedEmail(appointment:Appointment){
 }
 
 export async function sendMagicLinkEmail(token:string,origin?:string,appointmentId?:string){
-  const destination=appointmentId?`&demande=${encodeURIComponent(appointmentId)}`:"";
-  const link=absoluteUrl(`/api/gestion/auth/verify?token=${encodeURIComponent(token)}${destination}`,origin);
+  const link=absoluteUrl(magicLinkPath(token,appointmentId),origin);
   await sendEmail(adminEmail,"Connexion à l’application SuperEquipe",`
     <h1>Ouvrez votre planning SuperEquipe</h1>
     <p>Vous avez demandé un lien de connexion à l’application de gestion des rendez-vous.</p>

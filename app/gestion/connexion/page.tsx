@@ -3,6 +3,7 @@ import Link from "next/link";
 import {getAdminSession} from "@/lib/admin-auth";
 import {LoginForm} from "./login-form";
 import {ConfirmLoginForm} from "./confirm-login-form";
+import {FragmentLogin} from "./fragment-login";
 
 export const dynamic="force-dynamic";
 export const metadata={robots:{index:false,follow:false},referrer:"origin" as const};
@@ -21,7 +22,7 @@ export default async function LoginPage({searchParams}:{searchParams:Promise<{er
     {validToken?<>
       <p>Confirmez l’ouverture du planning sur cet appareil.</p>
       <ConfirmLoginForm token={validToken} appointmentId={appointmentId}/>
-    </>:<>
+    </>:<FragmentLogin>
       <p>La connexion se fait avec un lien sécurisé envoyé par e-mail. Aucun mot de passe n’est nécessaire.</p>
       <div className="login-destination"><span>Le lien sera envoyé à</span><strong>{email}</strong></div>
       <ol className="login-steps">
@@ -30,7 +31,7 @@ export default async function LoginPage({searchParams}:{searchParams:Promise<{er
         <li><span>3</span><p>Ouvrez l’e-mail « Connexion à l’application SuperEquipe », puis confirmez l’ouverture du planning sur la page affichée.</p></li>
       </ol>
       <LoginForm appointmentId={appointmentId} email={email} invalidLink={erreur==="lien"||Boolean(token)}/>
-    </>}
+    </FragmentLogin>}
     <Link href="/">Retour au site</Link>
   </section></main>;
 }

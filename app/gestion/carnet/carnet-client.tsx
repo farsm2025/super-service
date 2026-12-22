@@ -4,24 +4,28 @@ import type {ChangeEvent,FormEvent} from "react";
 import type {QuoteNote,QuoteStatus,QuoteConversionSummary,QuoteEmailStatus} from "@/lib/quote-types";
 import {quoteStatusLabels} from "@/lib/quote-types";
 
-type FormState={firstName:string;lastName:string;phone:string;email:string;address:string;service:string;description:string;status:QuoteStatus;reminderAt:string};
-const blank:FormState={firstName:"",lastName:"",phone:"",email:"",address:"",service:"",description:"",status:"a_traiter",reminderAt:""};
-const services=["Déménagement","Nettoyage","Transport et livraison","Débarras","Montage de meubles","Petits travaux et jardinage","Location de camion","Autre"];
+import {RentalPeriodFields} from "../../ui/rental-period-fields";
+import {rentalServices,rentalVehicleId,rentalLocalInput} from "@/lib/truck-rental";
+
+type FormState={firstName:string;lastName:string;phone:string;email:string;address:string;service:string;description:string;status:QuoteStatus;reminderAt:string;rentalStartsAt:string;rentalEndsAt:string};
+const blank:FormState={firstName:"",lastName:"",phone:"",email:"",address:"",service:"",description:"",status:"a_traiter",reminderAt:"",rentalStartsAt:"",rentalEndsAt:""};
+const services=["Déménagement","Nettoyage","Transport et livraison","Débarras","Montage de meubles","Petits travaux et jardinage","Location de camion",...rentalServices.map(service=>service.label),"Autre"];
 type ExistingAppointment={id:string;customerName:string;preferredDate:string;status:string};
 const emptyConversionSummary:QuoteConversionSummary={websiteQuoteRequests:0,websiteAppointmentRequests:0,websiteConfirmedAppointments:0,quoteLinkedAppointments:0,notificationFollowUp:0};
 const emailStatusText:Record<QuoteEmailStatus,string>={not_applicable:"Non concerné",pending:"À vérifier",accepted:"Accepté par Resend",failed:"Échec d’envoi"};
 function quoteReference(id:string){return "SS-"+id.replace(/-/g,"").slice(0,8).toUpperCase()}
-type NewAppointmentForm={name:string;email:string;phone:string;address:string;requestType:string;reason:string;startsAt:string;adminNotes:string};
+type NewAppointmentForm={name:string;email:string;phone:string;address:string;requestType:string;reason:string;startsAt:string;adminNotes:string;rentalStartsAt:string;rentalEndsAt:string};
 function appointmentFromNote(note:QuoteNote):NewAppointmentForm{
   const service=note.service.toLowerCase();
-  const requestType=service.includes("déménag")?"demenagement":service.includes("nettoy")?"nettoyage":service.includes("livraison")||service.includes("transport")?"livraison":service.includes("débarras")?"debarras":service.includes("travaux")||service.includes("montage")||service.includes("jardinage")?"travaux":"visite";
+  const requestType=rentalVehicleId(note.service)?note.service:service.includes("déménag")?"demenagement":service.includes("nettoy")?"nettoyage":service.includes("livraison")||service.includes("transport")?"livraison":service.includes("débarras")?"debarras":service.includes("travaux")||service.includes("montage")||service.includes("jardinage")?"travaux":"visite";
   return {name:[note.firstName,note.lastName].filter(Boolean).join(" "),email:note.email,phone:note.phone,address:note.address,requestType,
-    reason:(note.description.trim()||("Visite pour devis : "+(note.service||"prestation à définir"))).slice(0,2000),startsAt:"",adminNotes:""};
+    reason:(note.description.trim()||("Visite pour devis : "+(note.service||"prestation à définir"))).slice(0,2000),startsAt:rentalLocalInput(note.rentalStartsAt),adminNotes:"",rentalStartsAt:rentalLocalInput(note.rentalStartsAt),rentalEndsAt:rentalLocalInput(note.rentalEndsAt)};
 }
 
 function editForm(note:QuoteNote):FormState{
   return {firstName:note.firstName,lastName:note.lastName,phone:note.phone,email:note.email,address:note.address,
     service:note.service,description:note.description,status:note.status,
+    rentalStartsAt:rentalLocalInput(note.rentalStartsAt),rentalEndsAt:rentalLocalInput(note.rentalEndsAt),
     reminderAt:note.reminderAt?new Date(note.reminderAt).toLocaleString("sv-SE").replace(" ","T").slice(0,16):""};
 }
 async function responseMessage(response:Response){
@@ -235,6 +239,7 @@ export function CarnetClient(){
           <label>Adresse des travaux<input maxLength={300} value={form.address} onChange={e=>setField("address",e.target.value)} placeholder="Rue, NPA, ville"/></label>
           <label>Type de prestation<select value={form.service} onChange={e=>setField("service",e.target.value)}>
             <option value="">Choisir…</option>{services.map(s=><option key={s} value={s}>{s}</option>)}</select></label>
+          {rentalVehicleId(form.service)&&<RentalPeriodFields start={form.rentalStartsAt} end={form.rentalEndsAt} onStartChange={value=>setField("rentalStartsAt",value)} onEndChange={value=>setField("rentalEndsAt",value)}/>}
           <label>Description des travaux<textarea rows={7} maxLength={12000} value={form.description} onChange={e=>setField("description",e.target.value)} placeholder="Travaux à prévoir, mesures, accès, matériel nécessaire…"/></label>
           <div className="carnet-two">
             <label>Suivi<select value={form.status} onChange={e=>setField("status",e.target.value as QuoteStatus)}>{Object.entries(quoteStatusLabels).map(([v,t])=><option value={v} key={v}>{t}</option>)}</select></label>
@@ -277,7 +282,8 @@ export function CarnetClient(){
               <label>Date et heure *<input required type="datetime-local" value={newAppointment.startsAt} onChange={e=>setNewAppointment(v=>v?{...v,startsAt:e.target.value}:v)}/></label>
             </div>
             <label>Adresse *<input required maxLength={300} value={newAppointment.address} onChange={e=>setNewAppointment(v=>v?{...v,address:e.target.value}:v)}/></label>
-            <label>Type *<select value={newAppointment.requestType} onChange={e=>setNewAppointment(v=>v?{...v,requestType:e.target.value}:v)}><option value="visite">Visite</option><option value="demenagement">Déménagement</option><option value="nettoyage">Nettoyage</option><option value="travaux">Travaux</option><option value="livraison">Livraison</option><option value="debarras">Débarras</option><option value="autre">Autre</option></select></label>
+            <label>Type *<select value={newAppointment.requestType} onChange={e=>setNewAppointment(v=>v?{...v,requestType:e.target.value}:v)}><option value="visite">Visite</option><option value="demenagement">Déménagement</option><option value="nettoyage">Nettoyage</option><option value="travaux">Travaux</option><option value="livraison">Livraison</option><option value="debarras">Débarras</option><option value="autre">Autre</option><optgroup label="Location de camion">{rentalServices.map(service=><option key={service.label} value={service.label}>{service.label}</option>)}</optgroup></select></label>
+            {rentalVehicleId(newAppointment.requestType)&&<RentalPeriodFields start={newAppointment.rentalStartsAt} end={newAppointment.rentalEndsAt} onStartChange={value=>setNewAppointment(v=>v?{...v,rentalStartsAt:value}:v)} onEndChange={value=>setNewAppointment(v=>v?{...v,rentalEndsAt:value}:v)}/>}
             <label>Motif *<textarea required rows={3} maxLength={2000} value={newAppointment.reason} onChange={e=>setNewAppointment(v=>v?{...v,reason:e.target.value}:v)}/></label>
             <label>Notes internes<textarea rows={2} maxLength={2000} value={newAppointment.adminNotes} onChange={e=>setNewAppointment(v=>v?{...v,adminNotes:e.target.value}:v)}/></label>
             <div className="carnet-appointment-actions"><button type="submit" className="admin-primary" disabled={creatingAppointment}>{creatingAppointment?"Création…":"Confirmer le rendez-vous"}</button><button type="button" disabled={creatingAppointment} onClick={()=>setNewAppointment(null)}>Annuler</button></div>

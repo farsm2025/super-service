@@ -89,7 +89,7 @@ export default async function Page(){
   ];
   return <PageShell eyebrow="Avec ou sans chauffeur" breadcrumbLabel="Location de camion" title="Location de quatre camions à Lausanne" intro="Choisissez le véhicule adapté à votre déménagement ou à votre transport : conduisez-le vous-même ou ajoutez un chauffeur au tarif de CHF 30.– par heure.">
     <section className="rental-fleet" aria-labelledby="fleet-title">
-      <div className="section-heading compact"><p className="eyebrow">Quatre véhicules disponibles</p><h2 id="fleet-title">Choisissez le volume adapté à votre besoin</h2><p>Comparez les quatre véhicules, leurs équipements et leurs tarifs de location.</p></div>
+      <div className="section-heading compact"><p className="eyebrow">Quatre véhicules de location</p><h2 id="fleet-title">Choisissez le volume adapté à votre besoin</h2><p>Comparez les quatre véhicules, leurs équipements et leurs tarifs de location.</p></div>
       <TruckAvailabilityProvider><div className="rental-vehicle-grid">
         {vehicles.map((vehicle)=><article className="rental-vehicle-card" key={vehicle.vehicleId}>
           <header className="rental-vehicle-head"><div><p className="eyebrow">Tarif du véhicule</p><h3>{vehicle.name}</h3><p>{vehicle.feature}</p></div><strong className="volume-badge">{vehicle.volume}</strong></header>

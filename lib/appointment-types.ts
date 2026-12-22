@@ -18,6 +18,8 @@ export type Appointment={
   alternateTimeEnd:string|null;
   startsAt:string|null;
   endsAt:string|null;
+  rentalStartsAt:string|null;
+  rentalEndsAt:string|null;
   timezone:string;
   status:AppointmentStatus;
   source:"client"|"manual";

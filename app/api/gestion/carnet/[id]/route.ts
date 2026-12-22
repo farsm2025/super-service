@@ -1,6 +1,7 @@
 import {NextResponse} from "next/server";
 import {getAdminSession} from "@/lib/admin-auth";
 import {getQuoteNote,noteInput,updateQuoteNote,linkQuoteAppointment,deleteQuoteNote} from "@/lib/quote-notes";
+import {RentalPeriodError} from "@/lib/truck-rental";
 export const dynamic="force-dynamic";
 type Context={params:Promise<{id:string}>};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -24,7 +25,7 @@ export async function PATCH(request:Request,{params}:Context){
     if((!input.firstName&&!input.lastName)||!input.phone)return NextResponse.json({error:"Nom et téléphone requis"},{status:400});
     const note=await updateQuoteNote(id,input);
     return note?NextResponse.json({note}):NextResponse.json({error:"Introuvable"},{status:404});
-  }catch(error){console.error("Quote update failed",error);return NextResponse.json({error:"Modification impossible"},{status:500})}
+  }catch(error){if(error instanceof RentalPeriodError)return NextResponse.json({error:error.message},{status:400});console.error("Quote update failed",error);return NextResponse.json({error:"Modification impossible"},{status:500})}
 }
 
 export async function DELETE(_:Request,{params}:Context){

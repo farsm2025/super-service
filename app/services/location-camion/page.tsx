@@ -5,6 +5,7 @@ import {PageShell} from "../../ui/page-shell";
 import {Icon} from "../../ui/icons";
 import {getServiceBySlug, type RentalVehicle} from "../../../lib/sanity";
 import {truckRates,formatTruckRate} from "../../../lib/truck-rates";
+import {TruckAvailabilityBadge,TruckAvailabilityProvider} from "../../ui/truck-availability";
 import {Realizations} from "../../ui/realizations";
 
 export function generateMetadata():Metadata{
@@ -89,9 +90,10 @@ export default async function Page(){
   return <PageShell eyebrow="Avec ou sans chauffeur" breadcrumbLabel="Location de camion" title="Location de quatre camions à Lausanne" intro="Choisissez le véhicule adapté à votre déménagement ou à votre transport : conduisez-le vous-même ou ajoutez un chauffeur au tarif de CHF 30.– par heure.">
     <section className="rental-fleet" aria-labelledby="fleet-title">
       <div className="section-heading compact"><p className="eyebrow">Quatre véhicules disponibles</p><h2 id="fleet-title">Choisissez le volume adapté à votre besoin</h2><p>Comparez les quatre véhicules, leurs équipements et leurs tarifs de location.</p></div>
-      <div className="rental-vehicle-grid">
+      <TruckAvailabilityProvider><div className="rental-vehicle-grid">
         {vehicles.map((vehicle)=><article className="rental-vehicle-card" key={vehicle.vehicleId}>
           <header className="rental-vehicle-head"><div><p className="eyebrow">Tarif du véhicule</p><h3>{vehicle.name}</h3><p>{vehicle.feature}</p></div><strong className="volume-badge">{vehicle.volume}</strong></header>
+          <TruckAvailabilityBadge vehicleId={vehicle.vehicleId}/>
           <div className="rental-vehicle-gallery">
             {vehicle.images.map((image,index)=><figure key={image.src}><div className="rental-vehicle-photo"><Image src={image.src} alt={image.alt} fill priority={vehicle.vehicleId==="iveco"&&index===0} sizes="(max-width:680px) 100vw,(max-width:1100px) 50vw,300px"/></div><figcaption>{image.caption}</figcaption></figure>)}
           </div>
@@ -112,7 +114,7 @@ export default async function Page(){
           <p className="rental-base-note">Tarifs du camion sans chauffeur</p>
           <Link className="button button-primary" href="/devis">Réserver avec ou sans chauffeur</Link>
         </article>)}
-      </div>
+      </div></TruckAvailabilityProvider>
       <aside className="driver-option" aria-labelledby="driver-option-title">
         <div className="driver-option-copy"><span className="driver-option-icon"><Icon name="driver"/></span><div><p className="eyebrow light">Option chauffeur</p><h2 id="driver-option-title">Vous préférez être accompagné ?</h2><p>Ajoutez un chauffeur à la location de l’Iveco Daily, du Citroën Jumper, du Renault Maxity ou du Ford Transit.</p></div></div>
         <div className="driver-option-prices"><div><span>Tarif chauffeur</span><strong>+ CHF 30.– / heure</strong></div></div>

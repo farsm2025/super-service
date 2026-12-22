@@ -139,3 +139,16 @@
 .service-card .home-service-photo+h3{margin:16px 0 10px}
 .service-card:has(.home-service-photo)>a{margin-top:auto;padding-top:8px}
 @media(max-width:680px){.home-service-photo{height:145px}}
+/* Rental dates and live truck availability */
+.rental-period-fields{border:1px solid #d4dee8;border-radius:12px;padding:14px;min-width:0;margin:12px 0}
+.rental-period-fields legend{font-weight:700;font-size:.95rem;padding:0 5px}
+.rental-period-fields small{display:block;color:#526477;margin-top:9px;font-size:.8rem}
+.rental-period-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rental-period-grid label{display:flex;flex-direction:column;gap:6px;min-width:0;font-weight:600}
+.rental-period-grid input{box-sizing:border-box;width:100%;min-width:0;max-width:100%;font:inherit;padding:10px 8px;border:1px solid #c4d0da;border-radius:7px;background:#fff;color:#162b40}
+.truck-availability{display:flex;align-items:center;gap:8px;font-weight:700;padding:11px 13px;border-radius:9px;margin:0 0 16px;min-height:44px;font-size:.9rem;line-height:1.5}
+.truck-availability.available{background:#eaf7ef;color:#165a32}
+.truck-availability.reserved{background:#fff0f0;color:#9d2530}
+.truck-availability.unknown{background:#f1f4f7;color:#526477}
+.truck-availability-dot{width:9px;height:9px;background:currentColor;border-radius:50%;flex-shrink:0}
+@media(max-width:600px){.rental-period-grid{grid-template-columns:minmax(0,1fr)}}

@@ -2,6 +2,7 @@ import {NextResponse} from "next/server";
 import {createQuoteNote,noteInput,updateQuoteNotificationStatus} from "@/lib/quote-notes";
 import {sendQuoteRequest} from "@/lib/reviews";
 import {isIsoDate} from "@/lib/validation";
+import {RentalPeriodError,rentalPeriodLabel} from "@/lib/truck-rental";
 import {rateLimit} from "@/lib/rate-limit";
 
 export const dynamic="force-dynamic";
@@ -42,12 +43,13 @@ export async function POST(req:Request){
     const fullAddress=[address,city].filter(Boolean).join(", ").slice(0,300);
     const description=date?`${message}\n\nDate souhaitée : ${date}`:message;
     const note=await createQuoteNote(noteInput({
-      firstName,lastName,phone,email,address:fullAddress,service,description,status:"a_traiter"
+      firstName,lastName,phone,email,address:fullAddress,service,description,status:"a_traiter",rentalStartsAt:body.rentalStartsAt,rentalEndsAt:body.rentalEndsAt
     }),"website");
     if(!note)throw new Error("La demande n’a pas été retrouvée après son enregistrement.");
     const reference=`SS-${note.id.replace(/-/g,"").slice(0,8).toUpperCase()}`;
     const notificationStatus=await sendQuoteRequest({
-      name,phone,address,email,service,city,date,message
+      name,phone,address,email,service,city,date,
+      message:[message,rentalPeriodLabel(note.rentalStartsAt,note.rentalEndsAt)].filter(Boolean).join("\n\n")
     },reference);
     try{
       await updateQuoteNotificationStatus(note.id,notificationStatus);
@@ -60,6 +62,7 @@ export async function POST(req:Request){
       customerEmailStatus:notificationStatus.customerEmailStatus
     },{status:201});
   }catch(error){
+    if(error instanceof RentalPeriodError)return NextResponse.json({ok:false,message:error.message},{status:400});
     console.error("Quote request failed",error);
     return NextResponse.json({ok:false,message:"La demande n’a pas pu être enregistrée. Réessayez ou appelez-nous."},{status:500});
   }
